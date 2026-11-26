@@ -33,3 +33,8 @@ capstone research papers*.zip
 .DS_Store
 Thumbs.db
 ~$*.docx
+
+# Patent documents: kept local only, never on GitHub
+submission to sir/*Patent*
+submission to sir/source/*patent*
+submission to sir/source/old/

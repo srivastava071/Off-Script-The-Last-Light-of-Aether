@@ -1,0 +1,97 @@
+Mono path[0] = 'C:/Users/hp/Documents/Capstone_Project_sem6/OffScript3D/UnityProject/Builds/Phase7/OffScript3D_Data/Managed'
+Mono config path = 'C:/Users/hp/Documents/Capstone_Project_sem6/OffScript3D/UnityProject/Builds/Phase7/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.28f1 (8f082d2fe476)
+[Subsystems] Discovering subsystems at path C:/Users/hp/Documents/Capstone_Project_sem6/OffScript3D/UnityProject/Builds/Phase7/OffScript3D_Data/UnitySubsystems
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.116 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Microsoft Media Foundation video decoding to texture disabled: graphics device is Null, only Direct3D 11 and Direct3D 12 (only on desktop) are supported for hardware-accelerated video decoding.
+UnloadTime: 0.579300 ms
+[Startup] warmed 49 shader variants in 0 ms
+[Radio] Storm Radio: Watch Mode: the three explorers act on their own.
+[Brain] connected: live (groq:qwen/qwen3.8-27b, gemini:gemini-flash-lite-latest, openrouter:openrouter/free) at http://127.0.0.1:8765
+[Director] stay (llm) — Aria crosses the ravine as the golden light fades into shadow.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 317 ms): gather_gear — I must secure the brass gear first to ensure the temple mechanism is viable.
+[Brain] Meera (llm groq:qwen/qwen3.8-27b, 434 ms): scout_forest — I'll scout for a hidden trail while Kabir secures the gear.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 601 ms): to_temple — I'm the fastest, so I'll race to the temple while Kabir fetches the gear.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 2187 ms): repair_bridge — I must fix the bridge first to make the temple route viable.
+[Radio] Storm Radio: The Main Bridge is found broken
+[RouteTimer] Abandoned Harbour → Broken Bridge: 31.0 s as Aria
+[Director] follow_Kabir (llm) — Kabir wedges the timber, straining against the snapping rope.
+[Director] stay (llm) — Kabir wedges the timber, holding the broken span against the rising tide.
+[Radio] Meera found a hidden trail through the thorns to the temple. It's lined with old snares.
+[Radio] Storm Radio: A way across the ravine is found
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 384 ms): to_temple — I'll sprint to the temple and dodge those snares before the storm hits!
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 484 ms): repair_bridge — I must secure the bridge first to ensure a stable route for the heavy equipment.
+[Radio] Meera sounds the horn: "A hidden trail runs from the forest to the temple — it's trapped!"
+[Brain] Meera (llm groq:qwen/qwen3.8-27b, 700 ms): mark_traps — I must mark these snares to keep the team safe on the trail.
+[Radio] Storm Radio: The team reaches the Temple Entrance
+[Radio] Meera found and marked every snare on the trail.
+[Radio] Kabir repaired the Main Bridge.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 467 ms): repair_mechanism — I must secure the temple access before the storm closes in.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 483 ms): decode_myself (instead of wait_at_temple) — I'll try decoding the symbols since I can't fix the gear myself.
+[Brain] Meera (llm groq:qwen/qwen3.8-27b, 700 ms): decode_symbols — I must decode the door symbols before the storm hits.
+[Director] stay (llm) — Kabir’s hands tremble as he forces the brass gear into the ancient door.
+[Radio] Aria decoded the symbols on the gate.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 718 ms): repair_mechanism — The gear is in hand; I must fit it to open the door before the storm hits.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 735 ms): wait_at_temple — I'll hold the gate while the others bring the gear to unlock it.
+[Director] stay (llm) — Kabir's hands steady the brass gear as it clicks into the ancient lock.
+[RouteTimer] Broken Bridge → Temple Entrance: 50.8 s as Kabir
+[Radio] Kabir fitted the brass gear: the temple mechanism turns again.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 468 ms): secure_lighthouse — I must repair the lamp before the storm, as I am the only one who can.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 485 ms): pull_lever — I'm the fastest, so I'll pull the lever now to beat the storm!
+[Radio] Storm Radio: The temple mechanism is solved and the gate opens
+[Radio] Aria pulled the lever. The gate grinds open — and water starts pouring into the chamber below!
+[Director] follow_Aria (llm) — Aria's finger hovers over the rusted lever, trembling with anticipation.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 717 ms): regroup_at_lighthouse (instead of secure_lighthouse) — The chamber floods in minutes; I must reach the lighthouse to coordinate our final repair.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 734 ms): retrieve_crystal — I'm the fastest; I can grab the crystal before the water swallows the chamber!
+[Radio] Storm Radio: Someone wades into the Flooded Chamber
+[RouteTimer] Temple Entrance → Flooded Chamber: 25.6 s as Aria
+[Director] stay (llm) — Aria plunges her hand into the rising dark, fingers closing on the glowing crystal.
+[Radio] Aria picked up the Sun Crystal.
+[Radio] Storm Radio: The Sun Crystal is retrieved
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 786 ms): regroup_at_lighthouse (instead of deliver_crystal) — I have the crystal, but we need the others to fix the lamp before the storm hits.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 836 ms): regroup_at_lighthouse (instead of secure_lighthouse) — I must coordinate with the team before attempting the lamp repair.
+[Director] stay (llm) — Aria sprints toward the lighthouse, the Sun Crystal pulsing in her grasp.
+[RouteTimer] Flooded Chamber → Temple Entrance: 23.4 s as Aria
+[Radio] Storm Radio: Water in the Flooded Chamber is waist-deep and rising fast.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 700 ms): secure_lighthouse — The lamp is the only way to save us; I must fix it now.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 734 ms): deliver_crystal — I have the crystal and the water is rising; I must sprint to the lighthouse now.
+[Director] stay (llm) — Aria races through rising waves, the crystal glowing fiercely in her hands.
+[RouteTimer] Temple Entrance → Whispering Forest: 37.4 s as Aria
+[Director] stay (llm) — Aria wades through rising water, the Sun Crystal pulsing in her chest.
+[Radio] Storm Radio: The chamber is flooded. The gate tunnel is under water.
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 318 ms): deliver_crystal — I'm the fastest, so I'll sprint the crystal to Meera before the storm hits.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 619 ms): regroup_at_lighthouse (instead of secure_lighthouse) — We must regroup at the lighthouse before the storm hits.
+[Director] stay (llm) — Aria sprints through the storm, the crystal pulsing in her hands.
+[Radio] Kabir repaired the lighthouse lamp.
+[Radio] Storm Radio: The Sun Crystal reaches the Lighthouse
+[RouteTimer] Whispering Forest → Lighthouse: 34.7 s as Aria
+[Brain] Aria (llm groq:qwen/qwen3.8-27b, 317 ms): deliver_crystal — I've got the crystal; I need to sprint to the lighthouse before the storm hits.
+[Radio] Aria set the Sun Crystal into the lamp.
+[Brain] Meera (llm groq:qwen/qwen3.8-27b, 718 ms): light_beacon — The beacon is set; I must light it before the storm hits.
+[Brain] Kabir (llm groq:qwen/qwen3.8-27b, 718 ms): light_beacon — The lamp is ready; I must ignite the beacon before the storm hits.
+[Radio] Aria lit the beacon! Its light sweeps across Aether.
+[Radio] Storm Radio: The beacon is lit
+[Radio] Storm Radio: An Unexpected Route. The beacon is lit, but the team reached it by a path the plan never foresaw.
+[Journal] run 20261126-113524-1632 saved · recorded · 0 new lesson(s)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

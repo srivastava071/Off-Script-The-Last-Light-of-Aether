@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final Capstone Report - Off Script</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .toc li { font-size: 12pt; }
+  svg text { font-family: "Times New Roman", serif; }
+  .sig td { border: none; padding: 18pt 6pt 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="uni">LOVELY PROFESSIONAL UNIVERSITY</div>
+  <div class="course">Capstone Project (CSE339) &nbsp;·&nbsp; SIH Problem Statement PS SIH26195 (Software)<br>SDG 4: Quality Education</div>
+  <div class="title">Off Script: The Last Light of Aether</div>
+  <div class="subtitle">Emergent narrative with goal-directed LLM agents in a persistent virtual world:<br>a 2D web game and a 3D open-world game</div>
+  <div class="doc">Final Project Report</div>
+  <table>
+    <tr><th>S. No.</th><th>Name</th><th>Registration No.</th><th>Area of responsibility</th></tr>
+    <tr><td>1</td><td>Devesh Singh</td><td>{{REG_1}}</td><td>Database and simulation loop</td></tr>
+    <tr><td>2</td><td>Devansh Patel</td><td>{{REG_2}}</td><td>Backend, API and project setup</td></tr>
+    <tr><td>3</td><td>Himanshu Srivastava</td><td>{{REG_3}}</td><td>LLM integration and character agents</td></tr>
+    <tr><td>4</td><td>Anurag Patel</td><td>{{REG_4}}</td><td>Story design, goal tracking, adaptation, endings</td></tr>
+    <tr><td>5</td><td>Aniket Mondal</td><td>{{REG_5}}</td><td>Map, user interface and player controls</td></tr>
+    <tr><td>6</td><td>Siddhank Kashyap</td><td>{{REG_6}}</td><td>Memory, knowledge, dialogue, research and testing</td></tr>
+  </table>
+  <div class="foot">
+    Under the guidance of: <b>Dr. Ravishankar</b><br>
+    School of Computer Science and Engineering<br>
+    Date of submission: ____ December 2026
+  </div>
+</section>
+
+<div class="pagebreak"></div>
+
+<!-- ============ TOC ============ -->
+<h1 class="center">Table of Contents</h1>
+<ul class="toc">
+  <li><span class="t">Declaration and Acknowledgement</span></li>
+  <li><span class="t">Abstract</span></li>
+  <li><span class="t"><b>1. Introduction</b></span></li>
+  <li class="sub"><span class="t">1.1 Objective of the project</span></li>
+  <li class="sub"><span class="t">1.2 Description of the project</span></li>
+  <li class="sub"><span class="t">1.3 Scope of the project</span></li>
+  <li class="sub"><span class="t">1.3.1 Use Case Model</span></li>
+  <li class="sub"><span class="t">1.4 Alignment with the Sustainable Development Goals</span></li>
+  <li><span class="t"><b>2. System Description</b></span></li>
+  <li class="sub"><span class="t">2.1 Customer/User Profiles</span></li>
+  <li class="sub"><span class="t">2.2 Assumptions and Dependencies</span></li>
+  <li class="sub"><span class="t">2.3 Functional Requirements</span></li>
+  <li class="sub"><span class="t">2.4 Non-Functional Requirements</span></li>
+  <li><span class="t"><b>3. Design</b></span></li>
+  <li class="sub"><span class="t">3.1 System design (2D and 3D)</span></li>
+  <li class="sub"><span class="t">3.1.1 E-R diagram</span></li>
+  <li class="sub"><span class="t">3.1.2 DFDs</span></li>
+  <li class="sub"><span class="t">3.2 Database Design</span></li>
+  <li><span class="t"><b>4. Implementation of the 3D Version</b></span></li>
+  <li><span class="t"><b>5. Testing and Results</b></span></li>
+  <li><span class="t"><b>6. Evaluation: Rules, LLM and Learning</b></span></li>
+  <li><span class="t"><b>7. Conclusion and Future Work</b></span></li>
+  <li><span class="t"><b>8. Scheduling and Estimates</b></span></li>
+  <li><span class="t"><b>References</b></span></li>
+</ul>
+
+<h2 style="margin-top:22pt">Declaration</h2>
+<p>We declare that this report describes work carried out by our team for the Capstone Project (CSE339) at Lovely Professional University under the guidance of Dr. Ravishankar. The game, its code, the diagrams and the measurements in this report are our own. Ready-made 3D models, animations, sounds and fonts were used under their free licences, language models were used through their public APIs, and the research works we build on are cited in the references.</p>
+
+<h2>Acknowledgement</h2>
+<p>We thank our mentor, Dr. Ravishankar, for his guidance and his questions at every review, which pushed us to measure what our AI actually does instead of only describing it. We also thank the School of Computer Science and Engineering for the opportunity to work on a problem statement from the Smart India Hackathon.</p>
+
+<div class="pagebreak"></div>
+
+<h1>Abstract</h1>
+<p>Off Script: The Last Light of Aether is a story game in which three AI-driven characters, Aria, Kabir and Meera, must bring the Sun Crystal back to a lighthouse before a storm reaches their island. The characters are not scripted. Each one has its own skills, its own limited knowledge and its own plan, and keeps working towards the goal when a bridge breaks, a path is blocked or the player gives an unusual order. The story still has a clear goal and four possible endings.</p>
+<p>We built the project twice. The first version is a 2D web game (Python FastAPI server, React and Phaser screens, SQLite database), which we used to work out the rules, the character agents and the Story Director. The second version is a 3D open-world game built in Unity 6, where the characters physically walk, climb, carry items and run from a flood on a one-kilometre island, and where a separate Python "Brain" service connects the game to large language models (LLMs) and to Sarvam AI for voices.</p>
+<p>In both versions the most important design rule is the same: the LLM never acts on the world directly. A rule-based planner lists the strategies a character is allowed to use at that moment, using only what that character knows, and the LLM may only choose one of them. Its choice is checked again before it is used, and the game never waits for it. The same idea is used for free-text radio conversations, for an AI Director that chooses camera shots and narrates, and for a Team Journal that tests one lesson at a time across games.</p>
+<p>In twelve complete games played automatically, the LLM-directed team completed every objective and finished about 19 seconds faster than the rule-based team, while choosing a route the story did not plan. The Team Journal tested the one lesson it found and correctly rejected it. The 3D game ran at 55.6 to 57.7 frames per second on a laptop with integrated graphics. The 2D version has 222 automated tests and the 3D Brain service has 69, all passing.</p>
+<p>The project is mainly aligned with <b>SDG 4: Quality Education</b>, because it builds practical AI skills and makes the decisions of AI agents visible and easy to learn from.</p>
+<p><b>Keywords:</b> SDG 4, large language models, autonomous agents, interactive storytelling, game AI, Unity, rule-based planning.</p>
+
+<div class="pagebreak"></div>
+
+<!-- ============ 1. INTRODUCTION ============ -->
+<h1>1. Introduction</h1>
+<p>Most interactive stories fall into one of two groups. Some are fully scripted, so the player can only pick from choices the writer already prepared. Others are fully open, like chat-based AI adventures, where anything can happen but the story soon loses its direction and the characters forget what they were trying to do. We wanted to try something in between: a game with a fixed goal and a small set of endings, where the characters are not scripted but still keep working towards that goal when the player changes things.</p>
+<p>Our project started as a 2D adventure game that runs in a web browser. By the time of the Capstone Project-I report (18 November 2026) it had a complete story, three AI characters, a Story Director, a Mind View that shows what a character is thinking, a Team Journal for learning across games, and gameplay graphs. In the second half of November we rebuilt the same game as a 3D open world in Unity. The 3D version shows much more clearly what an "autonomous character" means: the explorers are not icons that jump between places on a map, they walk the whole route, climb the ravine, wade through a flood and sometimes get stuck waiting for each other. It also made the AI problems harder, because a real-time game running at 60 frames per second cannot pause to wait for a language model.</p>
+<p>This final report describes both versions, with the most detail on the parts that are new since the last report: the 3D game, the Brain service, radio conversations, the AI Director, voices, the learning system in 3D, and our measured results.</p>
+
+<h2>1.1 Objective of the project</h2>
+<p>The objectives we set at the start of the project, and which guided both versions, were:</p>
+<ol>
+  <li>Build a persistent game world (places, routes, objects, a clock and events) that acts as the single source of truth for everything that happens.</li>
+  <li>Create autonomous character agents with personality, goals, memory and limited knowledge, who keep acting in parallel with the player.</li>
+  <li>Add a Story Director that tracks progress towards the goal, warns the team about the storm and decides one of four endings.</li>
+  <li>Show that the same starting situation can lead to different endings depending on what happens, while the story still moves towards its goal.</li>
+  <li>Use LLMs only where they help (choosing between valid strategies, talking in character, narrating) and keep the game working when no AI is available.</li>
+  <li>Make the AI's behaviour visible and measurable, so an evaluator can see why a character acted the way it did and compare different kinds of AI.</li>
+</ol>
+<p>For the 3D version we added three more objectives: run smoothly (at least 30 frames per second) on the integrated-graphics laptops our team actually owns; let the player talk to characters in their own words and hear them reply; and compare a rule-based team, an LLM-directed team and a learning team on complete games.</p>
+
+<h2>1.2 Description of the project</h2>
+<p>The story is kept simple on purpose. Aether Island's lighthouse has gone dark. The Sun Crystal that powers it lies in a chamber under a temple on the far side of a ravine, and a storm will reach the island in ten minutes. Three friends land at the old harbour and must bring the crystal back to the lighthouse and light the beacon.</p>
+<table>
+  <tr><th>Character</th><th>Role</th><th>Strengths</th><th>Limits</th></tr>
+  <tr><td>Aria</td><td>Explorer</td><td>Fastest; climbs the ravine walls; pulls the temple lever quickly; can decode symbols slowly</td><td>Cannot repair the bridge or machines</td></tr>
+  <tr><td>Kabir</td><td>Engineer</td><td>The only one who can repair the bridge, the temple mechanism and the lighthouse lamp; carries the toolkit</td><td>Slowest; cannot climb</td></tr>
+  <tr><td>Meera</td><td>Scout</td><td>Finds the hidden forest trail and marks its snares; decodes the temple symbols fastest; signals with a horn</td><td>Cannot repair or carry heavy items</td></tr>
+</table>
+<p class="caption">Table 1: The three characters</p>
+<p>The island has six main places (Abandoned Harbour, Lighthouse, Broken Bridge, Whispering Forest, Temple Entrance and Flooded Chamber) joined by routes. There are four main obstacles: the broken main bridge, a hidden forest trail with snares, a temple gate that needs its brass gear refitted, its symbols decoded and its lever pulled, and a chamber that floods two minutes after the gate opens. The game ends in one of four endings, ranked from best to worst: <i>The Light Returns</i> (beacon lit along the planned route), <i>An Unexpected Route</i> (beacon lit another way), <i>A Costly Victory</i> (beacon lit but something was lost) and <i>The Last Storm</i> (failure).</p>
+<p>Both versions have two modes. In <b>Watch mode</b> nobody plays: the three characters solve the story on their own, which we use for demonstrations and experiments. In <b>Game mode</b> the player controls one hero against the storm clock while the other two think for themselves, and can talk to them by radio.</p>
+
+<figure><img src="images/r2d_image2.jpg"><div class="caption">Figure 1: The 2D version: island map, goal bar and side panel</div></figure>
+<figure><img src="images/phase7_hud.jpg"><div class="caption">Figure 2: The 3D version: playing as Meera with the storm clock, next objective, marker and minimap</div></figure>
+
+<p>The 2D version introduced three tools that let us look inside the AI. <b>Mind View</b> shows a character's options, who chose its current plan (its rules, the AI, a lesson or the player) and what it believes compared with what is really true. The <b>Team Journal</b> lets characters learn across games. <b>Gameplay graphs</b> show who did what and when. All three were carried over to the 3D version, where Mind View appears on the full-screen map.</p>
+
+<h2>1.3 Scope of the project</h2>
+<table>
+  <tr><th>In scope (done)</th><th>Out of scope (future work)</th></tr>
+  <tr><td>One complete story (Aether Island) with four endings, in 2D and in 3D</td><td>More stories, islands or a story editor</td></tr>
+  <tr><td>Three AI characters with goals, memory and limited knowledge</td><td>Training or fine-tuning our own language model</td></tr>
+  <tr><td>Watch mode and Game mode; radio orders and free-text conversation</td><td>Online multiplayer with several human players</td></tr>
+  <tr><td>Story Director, ending report; AI Director with narration (3D)</td><td>Spoken player input in the 3D version</td></tr>
+  <tr><td>Character voices with Sarvam AI; music and sound effects (3D)</td><td>Hindi and other Indian languages for replies</td></tr>
+  <tr><td>Mind View, Team Journal and gameplay graphs</td><td>Consoles, mobile phones and VR</td></tr>
+  <tr><td>Works with or without AI; measured comparison of rules, LLM and learning</td><td>Large-scale user study with many players</td></tr>
+</table>
+<p class="caption">Table 2: Scope of the project</p>
+
+<h3>1.3.1 Use Case Model</h3>
+<p>The system has four kinds of actors. The <b>Viewer</b> watches Watch-mode games and can open Mind View, the Team Journal and the graphs. The <b>Player</b> can do everything a Viewer can, and can also play as a hero. The <b>LLM provider</b> and the <b>speech provider</b> are external services. The <b>mentor or evaluator</b> mainly uses the journal, the graphs and the evaluation report. Figure 3 shows the use case diagram from the 2D version; the 3D version supports the same use cases, with the additions in Table 3.</p>
+<figure class="small"><img src="images/r2d_image4.png"><div class="caption">Figure 3: Use case diagram</div></figure>
+<table>
+  <tr><th>ID</th><th>Use case</th><th>Actor</th><th>Short description</th><th>Version</th></tr>
+  <tr><td>UC-01</td><td>Watch the AI play</td><td>Viewer</td><td>Start a Watch-mode game; the team finishes on its own</td><td>2D, 3D</td></tr>
+  <tr><td>UC-02</td><td>Play as one hero</td><td>Player</td><td>Pick Aria, Kabir or Meera and play against the storm clock</td><td>2D, 3D</td></tr>
+  <tr><td>UC-03</td><td>Perform actions</td><td>Player</td><td>Move, pick up, give, repair, decode, pull, climb</td><td>2D, 3D</td></tr>
+  <tr><td>UC-04</td><td>Give radio orders</td><td>Player, LLM</td><td>Send a teammate somewhere, ask it to follow or wait</td><td>2D, 3D</td></tr>
+  <tr><td>UC-05</td><td>Talk to a character</td><td>Player, LLM, Speech</td><td>Type anything; the character replies in its own voice</td><td>2D, 3D</td></tr>
+  <tr><td>UC-06</td><td>Add a story twist</td><td>Player, LLM</td><td>A twist the rules allow (blocked road, lost gear)</td><td>2D, 3D</td></tr>
+  <tr><td>UC-07</td><td>Open Mind View</td><td>Viewer</td><td>See options, who chose the plan, beliefs vs reality</td><td>2D, 3D</td></tr>
+  <tr><td>UC-08</td><td>View or reset Team Journal</td><td>Viewer, Mentor</td><td>See lessons and their results; clear everything</td><td>2D, 3D</td></tr>
+  <tr><td>UC-09</td><td>View gameplay graphs</td><td>Viewer, Mentor</td><td>Timelines, progress and decisions</td><td>2D</td></tr>
+  <tr><td>UC-10</td><td>See ending and report</td><td>Viewer</td><td>Ending, objectives and time taken</td><td>2D, 3D</td></tr>
+  <tr><td>UC-11</td><td>Watch with the AI Director</td><td>Viewer, LLM, Speech</td><td>The Director picks camera shots and narrates aloud</td><td>3D</td></tr>
+  <tr><td>UC-12</td><td>Run an evaluation batch</td><td>Mentor, Developer</td><td>Play many games without a window and compare conditions</td><td>3D</td></tr>
+</table>
+<p class="caption">Table 3: Main use cases</p>
+
+<h2>1.4 Alignment with the Sustainable Development Goals</h2>
+<p>The United Nations Sustainable Development Goals (SDGs) are seventeen goals for 2030. Our project is mainly aligned with <b>SDG 4: Quality Education</b>, which aims to "ensure inclusive and equitable quality education and promote lifelong learning opportunities for all". It also supports SDG 9 and SDG 8.</p>
+<h3>SDG 4: Quality Education (main goal)</h3>
+<ul>
+  <li><b>Target 4.4 (skills for youth, including ICT skills).</b> Building Off Script gave all six of us hands-on experience with skills the software industry needs today: AI agents and large language models, game development in Unity, web services in Python, automated testing and measuring results. The code and documents can be shared with other students to study, run and extend.</li>
+  <li><b>Learning how AI makes decisions.</b> AI is now part of everyday life, but most people cannot see how it decides. Our game makes this visible. Mind View shows each character's options, who chose its plan (its rules, the AI, a lesson or the player) and why, and what it believes compared with what is really true. The Team Journal shows how a character learns from an earlier game and why a lesson was kept or rejected. A teacher can use Watch mode with spoken narration to show this in a classroom.</li>
+  <li><b>Game-based learning.</b> Learners understand ideas better when they can try them out. In Game mode a student can give a character an order, ask it something impossible and see it refuse with a reason, or add a twist and watch the team change its plan. This teaches planning, cooperation between agents and the limits of AI in an engaging way.</li>
+  <li><b>Equitable access.</b> The game runs on an ordinary laptop with integrated graphics, uses free AI tiers, and works fully without any AI service. Voices are in Indian English. This keeps it usable in colleges and schools that do not have expensive hardware or paid software.</li>
+</ul>
+<table>
+  <tr><th style="width:26%">SDG</th><th style="width:20%">Target</th><th>How our project relates to it</th></tr>
+  <tr><td><b>SDG 4:</b> Quality Education (main)</td><td>4.4: youth with relevant skills, including ICT skills</td><td>Practical AI and software skills for the team; a game that shows students how AI agents plan, decide, refuse impossible orders and learn; runs on low-cost hardware.</td></tr>
+  <tr><td><b>SDG 9:</b> Industry, Innovation and Infrastructure</td><td>9.5: enhance research and technological capabilities</td><td>A new, measured method for using AI safely in real-time software, for which we prepared a patent disclosure.</td></tr>
+  <tr><td><b>SDG 8:</b> Decent Work and Economic Growth</td><td>8.2: productivity through technology and innovation</td><td>A reusable way for small Indian game studios to add reliable AI characters at lower cost.</td></tr>
+</table>
+<p class="caption">Table 4: Sustainable Development Goals matched by the project</p>
+
+<!-- ============ 2. SYSTEM DESCRIPTION ============ -->
+<h1>2. System Description</h1>
+<p><b>2D version.</b> The game runs as a web application. The game server is written in Python with FastAPI, and the screens use React and TypeScript with the Phaser engine for the island map. The server owns the clock, the rules and every character decision; the browser only shows what the server reports. Games are stored in SQLite, so a refresh or restart does not lose a game.</p>
+<p><b>3D version.</b> The game is a Windows desktop application built with Unity 6 and the Universal Render Pipeline. The game itself contains the world, the rules, the rule-based planners and everything the player sees. A small local web service, the <b>Brain</b>, written in Python with FastAPI, is the only part that talks to LLM providers and to Sarvam AI. The game works without the Brain; with it, the characters' choices, radio replies, narration and voices come from AI.</p>
+
+<h2>2.1 Customer/User Profiles</h2>
+<table>
+  <tr><th>User</th><th>Who they are</th><th>What they need from the system</th></tr>
+  <tr><td>Player</td><td>A student or casual gamer</td><td>A clear goal, simple controls, characters that react, a fair ending</td></tr>
+  <tr><td>Viewer</td><td>Someone watching a demo</td><td>A game that finishes by itself, narration, a way to see why characters act</td></tr>
+  <tr><td>Mentor / evaluator</td><td>Our mentor or a review panel</td><td>Proof that the agents are autonomous and goal-directed: Mind View, journal, graphs, evaluation</td></tr>
+  <tr><td>Developer</td><td>The six team members</td><td>Clear modules, automatic tests, logs, and a way to run without AI keys (mock mode)</td></tr>
+</table>
+<p class="caption">Table 5: User profiles</p>
+
+<h2>2.2 Assumptions and Dependencies</h2>
+<ul>
+  <li>The 2D version needs a modern browser (Chrome, Edge or Firefox); voice input needs Chrome or Edge.</li>
+  <li>The 3D version needs Windows 10 or 11 and a GPU at least as capable as Intel Iris Xe. Our reference laptop has an Intel Core i5-1235U, 16 GB of memory and Iris Xe graphics.</li>
+  <li>The Brain service needs Python 3.11 or newer and runs on the same computer as the game.</li>
+  <li>LLM features depend on the free tiers of Groq, Google Gemini and OpenRouter, which allow only a limited number of calls. The 3D Brain allows at most 20 LLM calls per minute in total and each character asks at most 40 times per game.</li>
+  <li>Voices depend on Sarvam AI's text-to-speech service; each line is generated once and saved.</li>
+  <li>If no AI provider answers, the game does not stop: the rule-based planner decides and templates are used. The screen shows which one was used.</li>
+  <li>We do not train any model. We use ready-made models through their APIs and guide them with prompts.</li>
+  <li>The 3D art uses free, openly licensed model packs, animations, sounds and fonts.</li>
+</ul>
+
+<h2>2.3 Functional Requirements</h2>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Status</th></tr>
+  <tr><td>FR-01</td><td>The system shall keep one world state with places, routes, objects, characters, a clock and an event log.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-02</td><td>The system shall check every action, by a character or the player, against the rules before it happens.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-03</td><td>Each character shall plan only from what it has seen or been told, not from the true world state.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-04</td><td>Characters shall change their plan when they learn it is blocked, and keep working towards the goal.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-05</td><td>The Story Director shall track story beats and four objectives, give storm warnings and decide one of four endings.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-06</td><td>The player shall be able to give orders; characters obey if able and explain if not.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-07</td><td>When an LLM is available, it shall choose only from the valid options offered by the rules, and its answer shall be checked again.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-08</td><td>The game shall never wait for an AI answer; a slow or wrong answer shall change nothing.</td><td>Done (3D)</td></tr>
+  <tr><td>FR-09</td><td>The player shall be able to type any message to a teammate and get an in-character reply, with at most one allowed action.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-10</td><td>In Watch mode an AI Director shall choose the camera target and write one line of narration from events that have happened.</td><td>Done (3D)</td></tr>
+  <tr><td>FR-11</td><td>Radio replies and narration shall be spoken with a separate voice for each character.</td><td>Done (3D)</td></tr>
+  <tr><td>FR-12</td><td>Mind View shall show a character's options, who chose its plan, the reason and its beliefs compared with reality.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-13</td><td>Every game shall be recorded; long waits shall become lessons that are tested one at a time and kept only if the result improves.</td><td>Done (2D, 3D)</td></tr>
+  <tr><td>FR-14</td><td>The system shall play many complete games automatically and produce a comparison report.</td><td>Done (3D)</td></tr>
+</table>
+<p class="caption">Table 6: Functional requirements</p>
+
+<h2>2.4 Non-Functional Requirements</h2>
+<table>
+  <tr><th>Type</th><th>Requirement</th><th>How we meet it</th></tr>
+  <tr><td>Reliability</td><td>The game must finish even if every AI provider fails</td><td>Rule-based planner and templates as fallback; tested with the Brain switched off</td></tr>
+  <tr><td>Consistency</td><td>The world must never reach an impossible state</td><td>Every action is checked by the rules when it is executed</td></tr>
+  <tr><td>Performance</td><td>At least 30 fps on integrated graphics</td><td>Stylized art, quality levels, profiling; measured 55.6 to 57.7 fps on Medium</td></tr>
+  <tr><td>Responsiveness</td><td>The game must not wait for the AI</td><td>All AI calls are asynchronous; characters keep following their rules meanwhile</td></tr>
+  <tr><td>Cost</td><td>Must run on free tiers</td><td>Per-minute call budget, provider fallback chain, voice cache and character budget</td></tr>
+  <tr><td>Security</td><td>API keys must stay private</td><td>Keys only in the Brain's local settings file, never in the game build, logs or error messages</td></tr>
+  <tr><td>Usability</td><td>A first-time player should understand the goal quickly</td><td>Next-objective text, gold marker, minimap, controls card; a test player finished using only the screen hints</td></tr>
+  <tr><td>Testability</td><td>Changes must not break existing features</td><td>222 tests (2D) and 69 tests (3D Brain); scripted play tests in Unity</td></tr>
+  <tr><td>Honesty</td><td>AI output must be clearly marked</td><td>Mind View and the radio show whether a choice or reply came from rules, AI, a lesson or the player</td></tr>
+</table>
+<p class="caption">Table 7: Non-functional requirements</p>
+
+<!-- ============ 3. DESIGN ============ -->
+<h1>3. Design</h1>
+<h2>3.1 System design</h2>
+<p><b>2D version.</b> The 2D system has three layers (Figure 4): the presentation layer in the browser, the API layer that receives requests and checks the run token, and the game core that holds all the logic.</p>
+<figure><img src="images/r2d_image5.png"><div class="caption">Figure 4: System architecture of the 2D version</div></figure>
+
+<p><b>3D version.</b> In the 3D version the game core moved inside Unity, because the characters now have bodies that must be updated every frame. Figure 5 shows the parts. The <b>Story Director</b> holds the true world state, checks every action and decides the ending. Each character has a <b>body</b> (movement, climbing, animation), an <b>AI steering</b> component that walks it along a navigation mesh, and a <b>rule-based planner</b> (the ScriptedBrain) that holds its beliefs and decides its next step. The <b>LLM Brain</b> component on each character asks the Brain service for advice at important moments. The <b>Radio</b>, <b>Director</b> and <b>Voice</b> components do the same for conversations, camera and speech. The <b>Run Recorder</b> sends a record of every finished game to the Brain.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 640 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="12">
+  <defs><marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z"/></marker></defs>
+  <rect x="5" y="5" width="380" height="320" fill="none" stroke="#000" stroke-dasharray="4 3"/>
+  <text x="14" y="22" font-weight="bold">Unity game (Windows, real time)</text>
+  <rect x="20" y="34" width="350" height="44" fill="#f2f2f2" stroke="#000"/>
+  <text x="195" y="52" text-anchor="middle" font-weight="bold">Story Director</text>
+  <text x="195" y="68" text-anchor="middle">world state, rules, objectives, storm, flood, endings</text>
+  <rect x="20" y="96" width="350" height="96" fill="none" stroke="#000"/>
+  <text x="30" y="112" font-weight="bold">Each character (Aria, Kabir, Meera)</text>
+  <rect x="30" y="120" width="160" height="30" fill="#f2f2f2" stroke="#000"/><text x="110" y="139" text-anchor="middle">Rule planner (beliefs)</text>
+  <rect x="200" y="120" width="160" height="30" fill="#f2f2f2" stroke="#000"/><text x="280" y="139" text-anchor="middle">LLM Brain client</text>
+  <rect x="30" y="156" width="330" height="28" fill="#f2f2f2" stroke="#000"/><text x="195" y="174" text-anchor="middle">AI steering on NavMesh + body (run, climb, animate)</text>
+  <rect x="20" y="210" width="110" height="44" fill="none" stroke="#000"/><text x="75" y="228" text-anchor="middle">Radio chat</text><text x="75" y="244" text-anchor="middle">(player)</text>
+  <rect x="140" y="210" width="110" height="44" fill="none" stroke="#000"/><text x="195" y="228" text-anchor="middle">AI Director</text><text x="195" y="244" text-anchor="middle">camera, narration</text>
+  <rect x="260" y="210" width="110" height="44" fill="none" stroke="#000"/><text x="315" y="228" text-anchor="middle">Voice player</text><text x="315" y="244" text-anchor="middle">(audio)</text>
+  <rect x="20" y="268" width="350" height="44" fill="none" stroke="#000"/><text x="195" y="286" text-anchor="middle">HUD, menus, map + Mind View, Team Journal page,</text><text x="195" y="302" text-anchor="middle">Run Recorder, profiler, cutscenes</text>
+  <rect x="430" y="60" width="200" height="130" fill="#f2f2f2" stroke="#000"/>
+  <text x="530" y="80" text-anchor="middle" font-weight="bold">Brain service (Python)</text>
+  <text x="530" y="100" text-anchor="middle">/decide &#160; /talk &#160; /direct</text>
+  <text x="530" y="118" text-anchor="middle">/speak &#160; /runs &#160; /journal</text>
+  <text x="530" y="136" text-anchor="middle">prompts, strict answer check</text>
+  <text x="530" y="154" text-anchor="middle">per-minute budget, mock mode</text>
+  <text x="530" y="172" text-anchor="middle">run records, journal.json</text>
+  <rect x="430" y="220" width="200" height="36" fill="none" stroke="#000"/><text x="530" y="236" text-anchor="middle" font-size="11">Groq → Gemini → OpenRouter</text><text x="530" y="250" text-anchor="middle">(free LLM tiers)</text>
+  <rect x="430" y="276" width="200" height="30" fill="none" stroke="#000"/><text x="530" y="296" text-anchor="middle">Sarvam AI text-to-speech</text>
+  <g stroke="#000" fill="none" marker-end="url(#a)">
+    <line x1="195" y1="78" x2="195" y2="94"/>
+    <line x1="360" y1="130" x2="428" y2="115"/>
+    <line x1="370" y1="232" x2="428" y2="160"/>
+    <line x1="510" y1="190" x2="510" y2="218"/>
+    <line x1="615" y1="190" x2="615" y2="274"/>
+  </g>
+  <text x="372" y="112" font-size="10">options</text>
+</svg>
+<div class="caption">Figure 5: System architecture of the 3D version</div>
+</figure>
+
+<p>The key design decision is the same in both versions: <b>the AI never changes the world directly</b>. Figure 6 shows one decision of one character in the 3D version.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 640 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="11.5">
+  <defs><marker id="b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z"/></marker></defs>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="80" y="18">Rule planner</text><text x="250" y="18">LLM Brain client</text><text x="420" y="18">Brain service</text><text x="575" y="18">LLM provider</text>
+  </g>
+  <g stroke="#888" stroke-dasharray="3 3"><line x1="80" y1="24" x2="80" y2="245"/><line x1="250" y1="24" x2="250" y2="245"/><line x1="420" y1="24" x2="420" y2="245"/><line x1="575" y1="24" x2="575" y2="245"/></g>
+  <g stroke="#000" marker-end="url(#b)">
+    <line x1="250" y1="44" x2="84" y2="44"/>
+    <line x1="80" y1="66" x2="246" y2="66"/>
+    <line x1="250" y1="92" x2="416" y2="92"/>
+    <line x1="420" y1="114" x2="571" y2="114"/>
+    <line x1="575" y1="136" x2="424" y2="136"/>
+    <line x1="420" y1="160" x2="254" y2="160"/>
+    <line x1="250" y1="184" x2="84" y2="184"/>
+    <line x1="250" y1="210" x2="84" y2="210"/>
+  </g>
+  <g font-size="10.5">
+    <text x="165" y="40" text-anchor="middle">event: list your options</text>
+    <text x="165" y="62" text-anchor="middle">options (first = rule default)</text>
+    <text x="335" y="88" text-anchor="middle">persona, perception, options</text>
+    <text x="497" y="110" text-anchor="middle">prompt</text>
+    <text x="497" y="132" text-anchor="middle">{"option": n, "thought": ...}</text>
+    <text x="335" y="156" text-anchor="middle">checked index or "fallback"</text>
+    <text x="165" y="180" text-anchor="middle">still valid? then Prefer(option)</text>
+    <text x="165" y="206" text-anchor="middle">else: keep the rule default</text>
+  </g>
+  <rect x="10" y="222" width="140" height="22" fill="#f2f2f2" stroke="#000"/><text x="80" y="237" text-anchor="middle" font-size="10.5">keeps acting meanwhile</text>
+</svg>
+<div class="caption">Figure 6: One decision. The character never stops while the question is being answered.</div>
+</figure>
+
+<table>
+  <tr><th>Module (3D)</th><th>What it does</th></tr>
+  <tr><td>Story Director and world state</td><td>Items, repairs, bridge, hidden trail, snares, temple gate, flood, storm clock, objectives and endings</td></tr>
+  <tr><td>ScriptedBrain (rule planner)</td><td>Beliefs of one character; lists every allowed strategy; follows a preferred strategy while it stays valid; applies kept lessons; logs waits</td></tr>
+  <tr><td>LlmBrain and BrainClient</td><td>Decides when to ask; sends perception and options; checks the answer twice; respects the per-game budget</td></tr>
+  <tr><td>CharacterBody, AI steering, Party</td><td>Movement, stamina, jumping, climbing, animation; walking on the navigation mesh; switching characters</td></tr>
+  <tr><td>RadioChat</td><td>Typed conversation with a chosen teammate; lists allowed actions; carries out the chosen one</td></tr>
+  <tr><td>DirectorBrain and Cutscenes</td><td>Camera choice and narration in Watch mode; opening and ending scenes</td></tr>
+  <tr><td>VoicePlayer and audio</td><td>Plays spoken lines from the Brain; music, ambience and sound effects mixed by storm level</td></tr>
+  <tr><td>RunRecorder, RunProfiler</td><td>Record of each game for the journal and evaluation; frame-time measurement</td></tr>
+  <tr><td>Brain service</td><td>LLM prompts and answer checking, provider fallback, budget, mock mode, speech with cache, run records, Team Journal</td></tr>
+</table>
+<p class="caption">Table 8: Main modules of the 3D version</p>
+
+<table>
+  <tr><th>Part</th><th>2D version</th><th>3D version</th></tr>
+  <tr><td>Engine and screens</td><td>React 19, TypeScript, Vite, Tailwind CSS; Phaser 3 for the map</td><td>Unity 6 (6000.3), Universal Render Pipeline, C#; uGUI for menus and HUD</td></tr>
+  <tr><td>Server / AI service</td><td>Python, FastAPI, Uvicorn, Pydantic</td><td>Python, FastAPI (Brain service), httpx</td></tr>
+  <tr><td>Storage</td><td>SQLite with SQLAlchemy</td><td>JSON run records and journal file in the Brain's data folder</td></tr>
+  <tr><td>AI models</td><td>Groq, Google Gemini, OpenRouter (free tiers)</td><td>Same three, tried in order; Groq default model qwen/qwen3.8-27b</td></tr>
+  <tr><td>Voice</td><td>Web Speech API in the browser</td><td>Sarvam AI text-to-speech (Bulbul), Indian English voices</td></tr>
+  <tr><td>Testing</td><td>pytest, Vitest, Testing Library, Playwright</td><td>pytest for the Brain; scripted play tests and batch runs in Unity</td></tr>
+  <tr><td>Other</td><td>Git, GitHub, VS Code, ngrok</td><td>Git LFS, Unity command-line tools, free asset packs (CC0)</td></tr>
+</table>
+<p class="caption">Table 9: Tools and technologies</p>
+
+<h3>3.1.1 E-R diagram</h3>
+<p>Figure 7 shows the entities stored by the 2D version. A run is one game; it has many events, history snapshots and important memories. A lesson is learned in one run and tested in a later run, and a journal run is the summary of one finished run. The 3D version keeps the same ideas in a simpler form: one record per run (with its condition, ending, time, objectives, decisions and wait episodes) and one lesson list.</p>
+<figure class="small"><img src="images/r2d_image8.png"><div class="caption">Figure 7: E-R diagram (2D version)</div></figure>
+
+<h3>3.1.2 DFDs</h3>
+<p>The level 0 DFD (Figure 8) shows the whole game as one process with its external entities: the player and viewer, the LLM providers and the mentor. The level 1 DFD (Figure 9) splits it into input checking, the simulation, character decisions, the Director, and analytics and learning, with the data stores for state, events and lessons. In the 3D version the speech provider is one more external entity, receiving text and returning audio.</p>
+<figure class="small"><img src="images/r2d_image9.png"><div class="caption">Figure 8: Data flow diagram, level 0</div></figure>
+<figure><img src="images/r2d_image10.jpg"><div class="caption">Figure 9: Data flow diagram, level 1</div></figure>
+
+<h2>3.2 Database Design</h2>
+<p>The 2D version uses SQLite because it needs no separate server. Each game is one row in the runs table with its latest full snapshot, so it can be resumed exactly.</p>
+<table>
+  <tr><th>Table</th><th>Main columns</th><th>Purpose</th></tr>
+  <tr><td>runs</td><td>id (PK), token_hash, mode, player_character, status, ending, sim_time, last_event_seq, snapshot (JSON), created_at, updated_at</td><td>One row per game; resume after refresh</td></tr>
+  <tr><td>run_events</td><td>id (PK), run_id (FK), seq, time, kind, actor, location_id, description, data (JSON)</td><td>Every event in order; log, Director, graphs</td></tr>
+  <tr><td>run_snapshots</td><td>id (PK), run_id (FK), sim_time, snapshot (JSON), created_at</td><td>Copies of the world for replay and analysis</td></tr>
+  <tr><td>run_memories</td><td>id (PK), run_id (FK), character_id, time, description, source, importance, confidence</td><td>Important memories kept after compaction</td></tr>
+  <tr><td>lessons</td><td>id (PK), character_id, instead_of, prefer, text, evidence, status, learned_in_run, tested_in_run, result</td><td>One lesson: trying, kept or rejected</td></tr>
+  <tr><td>journal_runs</td><td>run_id (PK), mode, player_character, ending, finished_at, lessons_used (JSON), note</td><td>Learning curve</td></tr>
+</table>
+<p class="caption">Table 10: Database tables (2D version)</p>
+<p>The 3D game does not need to resume a game after a crash, because a whole story takes about six minutes. The Brain service therefore keeps plain JSON files, which are easy to read and to include in the evaluation:</p>
+<table>
+  <tr><th>Store</th><th>Fields</th><th>Purpose</th></tr>
+  <tr><td>runs/&lt;run_id&gt;.json</td><td>run_id, mode, brain (rules or LLM), condition, ending and rank, story time, objectives, beats with times, decisions and overrides per character, wait episodes (who, where, how long, alternatives), lessons used</td><td>One record per finished game; evaluation and learning</td></tr>
+  <tr><td>journal.json</td><td>lessons: id, character, instead_of, prefer, text, seconds waited, evidence (the run it came from), status (candidate, testing, kept or rejected), verdict with its reason; baseline result for each condition</td><td>The Team Journal shown in the game</td></tr>
+  <tr><td>.cache/tts/</td><td>one audio file per (voice, text)</td><td>Voice cache, so each line is generated only once</td></tr>
+</table>
+<p class="caption">Table 11: Data stored by the 3D Brain service</p>
+
+<!-- ============ 4. IMPLEMENTATION ============ -->
+<h1>4. Implementation of the 3D Version</h1>
+<p>We planned the 3D version as twelve phases, each with a short "done when" test, and did not start a phase before the previous one passed. Graphics and gameplay came first and the LLM parts last, so that the game would be complete and playable even if the AI parts ran late.</p>
+<table>
+  <tr><th>Phase</th><th>Finished</th><th>What we built</th><th>How we checked it</th></tr>
+  <tr><td>0. Setup</td><td>18 Nov</td><td>Unity 6 project, packages, folders, large-file storage</td><td>Project opens and runs</td></tr>
+  <tr><td>1. Greybox island</td><td>18 Nov</td><td>1 km island shaped from our 2D map; walkable routes</td><td>Walked and timed every route</td></tr>
+  <tr><td>2. Characters</td><td>19 Nov</td><td>Animated Aria, Kabir and Meera; running with stamina, jumping, climbing</td><td>Aria climbs the ravine</td></tr>
+  <tr><td>3. Environment art</td><td>19 Nov</td><td>Terrain, about 580 trees, water, lighthouse, rope bridge, temple, chamber</td><td>Screenshot of every place</td></tr>
+  <tr><td>4. Light and storm</td><td>19 Nov</td><td>One storm value drives sky, fog, wind, rain, lightning and sea; beacon beam</td><td>About 70 fps on Medium</td></tr>
+  <tr><td>5. The team</td><td>19 Nov</td><td>All three on the island; switching through a sky camera; radio orders; navigation mesh</td><td>Switch and send others to places</td></tr>
+  <tr><td>6. Playable story</td><td>19 Nov</td><td>Full rules from the 2D game; four endings</td><td>All four endings reached</td></tr>
+  <tr><td>7. HUD, menus, sound</td><td>20 Nov</td><td>Menu, character select, pause, settings, minimap, map with Mind View, ending report, audio</td><td>Test player finished using only screen hints</td></tr>
+  <tr><td>8. Performance and polish</td><td>24 Nov</td><td>Profiling, frame pacing, shader warm-up, cutscenes</td><td>55.6 to 57.7 fps over whole stories</td></tr>
+  <tr><td>9. LLM Brain</td><td>24 Nov</td><td>Brain service and option-constrained LLM decisions</td><td>Whole story with a live LLM, 26 decisions, no failures</td></tr>
+  <tr><td>10. Radio, Director, voices</td><td>25 Nov</td><td>Free-text radio, AI Director, Sarvam voices</td><td>Valid orders carried out; impossible ones refused</td></tr>
+  <tr><td>11. Learning and evaluation</td><td>26 Nov</td><td>Run records, Team Journal in 3D, batch runner, comparison report</td><td>12 recorded runs in three conditions</td></tr>
+</table>
+<p class="caption">Table 12: The twelve phases of the 3D version</p>
+
+<h2>4.1 The island, characters and storm</h2>
+<p>The island was shaped from the same map as the 2D game, so the routes and distances match. The art is stylized rather than realistic, because our laptops use integrated graphics. One storm value, from 0 at the start to 1 when time runs out, drives the sky, sun, fog, wind on the trees, rain, lightning, sea waves and music, so the player can feel the deadline without reading the clock. The characters use free animated models; their bodies handle running, stamina, jumping and wall climbing, and an AI steering component walks them along a navigation mesh baked from the terrain.</p>
+<figure><img src="images/phase3_temple.jpg"><div class="caption">Figure 10: The temple entrance</div></figure>
+<figure><img src="images/phase4_storm_08.jpg"><div class="caption">Figure 11: The same island late in the story, when the storm value is high</div></figure>
+
+<h2>4.2 The story rules and planners</h2>
+<p>The Story Director holds the true state of every item and obstacle and checks every action. Each character's ScriptedBrain works only from that character's beliefs: for example, Kabir does not know about the hidden trail until Meera sounds her horn, and nobody knows about a snare until it is found or sprung. The planner's rules are written in priority order. Normally the first rule that applies decides; in <i>enumeration mode</i> every rule that applies adds its strategy to a list instead. The first item in that list is exactly what the rules alone would do, and the others are the valid alternatives the LLM may choose from.</p>
+
+<h2>4.3 The LLM Brain</h2>
+<p>A character asks the Brain after an important event (a repair finished, the trail found, the horn heard, the gate opened, a flood warning, a twist, or its own action failing) or when its list of options changes. It asks at most once every ten real seconds and at most forty times per game. The question includes the character's personality, a description of the situation written only from its beliefs, its recent memories, any lessons it has kept, and the numbered options. The model must answer in JSON with an option number and a one-sentence thought, which is shown in Mind View.</p>
+<p>The Brain accepts an answer only if it is valid JSON with a number that is on the list. It tries Groq first, then Gemini, then OpenRouter, with a timeout and at most one retry, and a shared budget of twenty calls per minute. When it cannot get a valid answer it returns the rule default marked as a fallback. When the answer reaches the game, the character checks again that the chosen option is still possible, because the world may have changed in the meantime. A chosen strategy is followed for up to two minutes or until it stops being valid. The game never waits for any of this: the character keeps following its rules while the question is open.</p>
+<figure><img src="images/phase9_mindview_ai.jpg"><div class="caption">Figure 12: Map and Mind View. Kabir's current step was chosen by the LLM, with his reason in his own words.</div></figure>
+
+<h2>4.4 Radio, Director and voices</h2>
+<p>In Game mode the player presses Enter, picks a teammate (by key or by clicking a name) and types anything. The Brain receives the character's situation and a list of actions that are possible right now: switch to one of its options, go to a named place, follow the player, wait, or carry on. The model writes a short reply in character and picks one action from the list. Anything else is replaced by "no action", so the reply is still shown but nothing happens. When we asked Meera to swim into the flooded chamber and grab the crystal, she refused and said she would look for a path instead. Orders such as "wait right there" and "follow me" were carried out.</p>
+<p>In Watch mode an AI Director sees the story beats reached, the latest events and what each character is doing. It decides whose moment the camera shows and writes one line of narration, such as "Splinters fly as Kabir drives the final, desperate wedge into the wood." Radio replies and narration are spoken with Sarvam AI text-to-speech in Indian English, with a different voice for Aria, Kabir, Meera and the narrator. Every line is saved after it is generated, so repeated lines cost nothing.</p>
+<figure><img src="images/phase10_radio_reply.jpg"><div class="caption">Figure 13: A radio conversation in Game mode</div></figure>
+<figure><img src="images/phase10_director_narration.jpg"><div class="caption">Figure 14: Watch mode with the AI Director's narration</div></figure>
+
+<h2>4.5 Learning across games</h2>
+<p>Every game sends a record to the Brain. The record includes each "wait episode": a period in which a character waited while its rules also offered something else. After a Watch-mode game, waits of fifteen seconds or more become candidate lessons written in the character's voice, for example "Last time I waited 78 s at the Temple Entrance. Next time: decode the symbols on the temple door." The next comparable game tests exactly one candidate, so any change in the result can be traced to it. A lesson is kept only if the game reaches a better ending, or the same ending at least forty seconds sooner. We chose forty seconds because identical rule-based games ended up to 34 seconds apart. Kept lessons are used by the planner and also shown to the LLM.</p>
+<figure><img src="images/phase11_team_journal.jpg"><div class="caption">Figure 15: The Team Journal page in the 3D version</div></figure>
+
+<!-- ============ 5. TESTING ============ -->
+<h1>5. Testing and Results</h1>
+<h2>5.1 Automated tests</h2>
+<table>
+  <tr><th>Part</th><th>Tests</th><th>What they cover</th><th>Result</th></tr>
+  <tr><td>2D backend</td><td>222</td><td>Rules, world, clock, agents, Director, API, database, journal, analytics</td><td>All pass</td></tr>
+  <tr><td>2D frontend</td><td>37</td><td>Screens, Mind View, journal and graph components</td><td>All pass</td></tr>
+  <tr><td>3D Brain service</td><td>69</td><td>Answer parsing, rejecting answers not on the list, provider fallback, budget, keys never in errors, radio and Director checks, voice cache and budget, run records, lesson verdicts</td><td>All pass</td></tr>
+</table>
+<p class="caption">Table 13: Automated tests</p>
+
+<h2>5.2 Play tests in Unity</h2>
+<p>For the 3D game we wrote scripted play tests that start a real game in Unity and check the result: every route walked and timed, all four endings reached by forcing the right situations, each character switched to and sent somewhere, and complete stories in Watch and Game mode. We also played the game ourselves and fixed the problems we found. The most important ones are listed below.</p>
+<table>
+  <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+  <tr><td>Frame rate dropping from 60 straight to 30</td><td>V-Sync made every slightly slow frame wait for the next refresh</td><td>V-Sync off by default with a 60 fps cap</td></tr>
+  <tr><td>A 38-second freeze at start</td><td>Warming up every shader variant</td><td>A list of the 49 variants actually used</td></tr>
+  <tr><td>Characters knee-deep in the ground</td><td>Animations linked to Unity's preview copies</td><td>Linked the real clips; builder skips preview copies</td></tr>
+  <tr><td>Timber planks and harbour invisible</td><td>One model pack imported at 1% size</td><td>Import fix that bakes the right scale; navigation mesh rebaked</td></tr>
+  <tr><td>"Play again" froze on an empty sea</td><td>Cutscene started before its screen existed</td><td>Screen built earlier; every way of starting tested</td></tr>
+  <tr><td>Could not choose Meera on the radio</td><td>Mouse pointer hidden during play</td><td>Pointer shown while the radio is open; clickable names</td></tr>
+  <tr><td>A character agreed to wait but kept walking</td><td>"Wait" offered in Watch mode, where it cannot happen</td><td>Only actions that can really happen are offered</td></tr>
+  <tr><td>Director narrating things that had not happened</td><td>The prompt did not say to describe only past events</td><td>Prompt limited to events that have happened</td></tr>
+</table>
+<p class="caption">Table 14: Main problems found in testing</p>
+
+<h2>5.3 Performance</h2>
+<p>We measured whole stories in the Windows build at 1920×1080 on Medium quality on our reference laptop (Intel Iris Xe).</p>
+<table>
+  <tr><th>Run</th><th>Average fps</th><th>1% low fps</th><th>Worst frame</th></tr>
+  <tr><td>Watch mode, The Light Returns (6:19 story time)</td><td>55.6</td><td>35.3</td><td>320 ms (once, at the bridge)</td></tr>
+  <tr><td>Game mode as Kabir, The Light Returns (6:22)</td><td>57.7</td><td>43.0</td><td>81 ms</td></tr>
+</table>
+<p class="caption">Table 15: Frame rate over whole stories (target 30 fps)</p>
+<figure><img src="images/phase7_ending_report.jpg"><div class="caption">Figure 16: Ending report after a successful game</div></figure>
+
+<!-- ============ 6. EVALUATION ============ -->
+<h1>6. Evaluation: Rules, LLM and Learning</h1>
+<p>To answer whether the LLM actually helps, we added a batch runner that launches complete Watch-mode games without a window, each one sending its record to the Brain. We compared three conditions: <b>Rules</b> (the planner alone), <b>LLM</b> (the planner directed by Groq) and <b>Learning</b> (the planner with the Team Journal testing lessons). Rules and Learning games ran at 8× game speed. LLM games ran at 2× so that, with questions paced in real seconds, the model was asked a reasonable number of times per story.</p>
+<table>
+  <tr><th>Condition</th><th>Runs</th><th>Endings</th><th>Median story time</th><th>Objectives</th><th>LLM decisions per game</th></tr>
+  <tr><td>Rules</td><td>3</td><td>3 × The Light Returns</td><td>5:57</td><td>4 of 4</td><td>none</td></tr>
+  <tr><td>LLM</td><td>3</td><td>3 × An Unexpected Route</td><td>5:38</td><td>4 of 4</td><td>25.3 (6.7 different from the rule default)</td></tr>
+  <tr><td>Learning</td><td>6</td><td>5 × The Light Returns, 1 × An Unexpected Route</td><td>5:57</td><td>4 of 4</td><td>none</td></tr>
+</table>
+<p class="caption">Table 16: Results of twelve complete games</p>
+<figure class="small"><img src="images/endings.png"><div class="caption">Figure 17: How each game ended, by condition</div></figure>
+<figure class="small"><img src="images/times.png"><div class="caption">Figure 18: Story time at the end of each game</div></figure>
+<p><b>What we found.</b> Every game completed all four objectives and lit the beacon well before the ten-minute deadline. The rule-based team was very consistent. The LLM-directed team was 19 seconds faster in the median, and the model chose something other than the rule default about seven times per game. However, all three LLM games ended as <i>An Unexpected Route</i>. The records explained why: in every LLM game Aria decided, between 2:00 and 2:11 of story time, to decode the temple symbols herself instead of waiting for Meera. Meera therefore never needed to go to the temple. The beacon was lit sooner, but not along the route the ending rules call "planned".</p>
+<p>The learning condition found exactly one candidate lesson, and it was the same idea: Aria's 78-second wait at the temple. Tested in the first learning game, it gave the same route change and a lower-ranked ending, so the journal rejected it and stored the reason. The other five games had no new candidates and stayed within the normal spread of the rule-based games. This is what we wanted: no change was accepted because of random variation.</p>
+<figure class="small"><img src="images/learning.png"><div class="caption">Figure 19: Learning runs and the one tested lesson</div></figure>
+<p><b>What this means.</b> Limiting the LLM to rule-made options did not make it useless: it found a faster plan that the rules would not choose. At the same time our ending rules punished that plan, because they reward one route rather than the result. A story that wants to reward initiative should rank endings by outcome. We also note the limits of this evaluation: three games per condition show a pattern but are not enough for strong statistical claims, LLM choices are not repeatable, and we used one model from one provider.</p>
+
+<!-- ============ 7. CONCLUSION ============ -->
+<h1>7. Conclusion and Future Work</h1>
+<p>We set out to build a story where AI characters plan for themselves but the story still reaches its goal. We built it twice, first as a 2D web game and then as a 3D open-world game, and in both the same rule held: the language model can choose, but only among options that the rules allow, and its choice is checked again before it is used. In the 3D version this let an LLM direct characters in real time without the game ever waiting for it, and the same idea worked for conversations with the player and for an AI Director with voice. The game ran at close to 60 frames per second on an ordinary laptop. Our measurements showed that the LLM-directed team was faster and took initiative, and that a careful learning step can avoid accepting changes caused by chance.</p>
+<p>Things we would like to do next:</p>
+<ul>
+  <li>Rank endings by outcome (time, objectives, safety) instead of by route, so that good initiative is rewarded.</li>
+  <li>Run larger experiments with twists such as a blocked road or a lost gear, which give the learning system more to learn from.</li>
+  <li>Add spoken player input to the 3D version, and Hindi and other Indian languages for replies and voices.</li>
+  <li>Compare different models and providers, and measure cost and response time for each.</li>
+  <li>Make new stories easier to add by loading places, items and rules from data files.</li>
+</ul>
+
+<!-- ============ 8. SCHEDULE ============ -->
+<h1>8. Scheduling and Estimates</h1>
+<p>We worked in short steps and showed progress to our mentor after each one. Figure 20 shows the whole schedule from the week of 6 October 2026. Dark bars are finished; the striped bar is the final submission.</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="11">
+  <defs><pattern id="s" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#444" stroke-width="2.5"/></pattern></defs>
+  <!-- axis: x = 200 + days*6.2 from 6 Oct ; 6 Oct=0, 13 Oct=7 ... 8 Dec=63 -->
+  <g font-size="10" text-anchor="middle" fill="#333">
+    <text x="200" y="16">6 Oct</text><text x="243" y="16">13 Oct</text><text x="287" y="16">20 Oct</text><text x="330" y="16">27 Oct</text><text x="374" y="16">3 Nov</text><text x="417" y="16">10 Nov</text><text x="460" y="16">17 Nov</text><text x="504" y="16">24 Nov</text><text x="547" y="16">1 Dec</text><text x="591" y="16">8 Dec</text>
+  </g>
+  <g stroke="#ccc"><line x1="200" y1="22" x2="200" y2="322"/><line x1="243" y1="22" x2="243" y2="322"/><line x1="287" y1="22" x2="287" y2="322"/><line x1="330" y1="22" x2="330" y2="322"/><line x1="374" y1="22" x2="374" y2="322"/><line x1="417" y1="22" x2="417" y2="322"/><line x1="460" y1="22" x2="460" y2="322"/><line x1="504" y1="22" x2="504" y2="322"/><line x1="547" y1="22" x2="547" y2="322"/><line x1="591" y1="22" x2="591" y2="322"/></g>
+  <g>
+    <text x="5" y="40">Topic and problem statement</text><rect x="200" y="30" width="43" height="14" fill="#333"/>
+    <text x="5" y="62">Story, world and rules (2D)</text><rect x="256" y="52" width="31" height="14" fill="#333"/>
+    <text x="5" y="84">Agents, Director, map (2D)</text><rect x="262" y="74" width="43" height="14" fill="#333"/>
+    <text x="5" y="106">Talk, storybook, new screens (2D)</text><rect x="287" y="96" width="50" height="14" fill="#333"/>
+    <text x="5" y="128">Team reports, research study</text><rect x="337" y="118" width="37" height="14" fill="#333"/>
+    <text x="5" y="150">Mind View, journal, graphs (2D)</text><rect x="374" y="140" width="80" height="14" fill="#333"/>
+    <text x="5" y="172">Capstone-I report</text><rect x="454" y="162" width="12" height="14" fill="#333"/>
+    <text x="5" y="194">3D phases 0-6 (world, story)</text><rect x="466" y="184" width="12" height="14" fill="#333"/>
+    <text x="5" y="216">3D phases 7-8 (UI, polish)</text><rect x="472" y="206" width="31" height="14" fill="#333"/>
+    <text x="5" y="238">3D phases 9-11 (AI, evaluation)</text><rect x="497" y="228" width="19" height="14" fill="#333"/>
+    <text x="5" y="260">Progress report, patent, paper</text><rect x="510" y="250" width="6" height="14" fill="#333"/>
+    <text x="5" y="282">Final report and demo</text><rect x="516" y="272" width="75" height="14" fill="url(#s)" stroke="#333"/>
+  </g>
+</svg>
+<div class="caption">Figure 20: Project schedule (Gantt chart)</div>
+</figure>
+
+<table>
+  <tr><th>Date</th><th>Milestone</th><th>Evidence</th></tr>
+  <tr><td>Early October</td><td>Topic chosen and submitted (PS SIH26195)</td><td>Topic submission document</td></tr>
+  <tr><td>15 October</td><td>Aether Island story chosen; building started</td><td>Project set-up, world and rules</td></tr>
+  <tr><td>20 October</td><td>Working 2D game: rules, agents, Director, map, voice orders</td><td>Day 1 report, 198 tests</td></tr>
+  <tr><td>28 October</td><td>Talking, storybook, new map art and screens</td><td>Day 2 report</td></tr>
+  <tr><td>3 November</td><td>Each member reviewed research papers</td><td>Research paper study</td></tr>
+  <tr><td>4 November</td><td>Code shared on GitHub</td><td>Repository</td></tr>
+  <tr><td>17 November</td><td>Mind View, Team Journal and gameplay graphs</td><td>Commit on GitHub</td></tr>
+  <tr><td>18 November</td><td>Capstone Project-I report submitted; 3D work started</td><td>Report</td></tr>
+  <tr><td>20 November</td><td>Complete 3D game with menus, map and sound (phases 0-7)</td><td>Phase documents and screenshots</td></tr>
+  <tr><td>24 November</td><td>Performance work and LLM Brain (phases 8-9)</td><td>Frame-rate measurements; live LLM story</td></tr>
+  <tr><td>26 November</td><td>Radio, Director, voices, learning and evaluation (phases 10-11)</td><td>Evaluation report with 12 runs</td></tr>
+  <tr><td>26 November</td><td>Monthly report, patent draft and research paper</td><td>Submitted documents</td></tr>
+  <tr><td>By 8 December</td><td>Final report and demonstration</td><td>This report</td></tr>
+</table>
+<p class="caption">Table 17: Milestones</p>
+
+<table>
+  <tr><th>Part</th><th>Size</th><th>Responsible member</th></tr>
+  <tr><td>2D game server (rules, world, agents, Director, API, database, journal)</td><td>about 6,900 lines of Python</td><td>Devesh Singh, Devansh Patel, Himanshu Srivastava, Anurag Patel</td></tr>
+  <tr><td>2D screens and map</td><td>about 5,550 lines of TypeScript</td><td>Aniket Mondal</td></tr>
+  <tr><td>3D game (world, characters, story, planners, UI, audio, tools)</td><td>57 C# files, about 12,000 lines; 4 shaders</td><td>Whole team, by area</td></tr>
+  <tr><td>3D Brain service and tests</td><td>16 Python files, about 2,100 lines</td><td>Himanshu Srivastava, Devansh Patel, Siddhank Kashyap</td></tr>
+  <tr><td>Tests and evaluation</td><td>328 automated tests; batch runner and report</td><td>Siddhank Kashyap (with each owner)</td></tr>
+</table>
+<p class="caption">Table 18: Size of the work</p>
+
+<table>
+  <tr><th>Remaining task</th><th>Estimated time</th><th>Owner</th></tr>
+  <tr><td>Demo script and practice for the final review</td><td>2 days</td><td>All members</td></tr>
+  <tr><td>More evaluation runs with twists</td><td>3 days</td><td>Siddhank Kashyap, Anurag Patel</td></tr>
+  <tr><td>Final checks of the Windows build on other laptops</td><td>1 day</td><td>Aniket Mondal, Devesh Singh</td></tr>
+  <tr><td>Patent filing steps with the university IPR cell</td><td>as advised</td><td>Himanshu Srivastava, Devansh Patel</td></tr>
+</table>
+<p class="caption">Table 19: Estimate for the remaining work</p>
+
+<!-- ============ REFERENCES ============ -->
+<h1>References</h1>
+<ol style="font-size:11pt">
+  <li>S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan and Y. Cao, "ReAct: Synergizing reasoning and acting in language models," in <i>Proc. ICLR</i>, 2023.</li>
+  <li>J. S. Park, J. C. O'Brien, C. J. Cai, M. R. Morris, P. Liang and M. S. Bernstein, "Generative agents: Interactive simulacra of human behavior," in <i>Proc. ACM UIST</i>, 2023.</li>
+  <li>S. Kambhampati, K. Valmeekam, L. Guan, M. Verma, K. Stechly, S. Bhambri, L. Saldyt and A. Murthy, "Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks," in <i>Proc. ICML</i>, 2024.</li>
+  <li>N. Shinn, F. Cassano, A. Gopinath, E. Berman, K. Narasimhan and S. Yao, "Reflexion: Language agents with verbal reinforcement learning," in <i>Proc. NeurIPS</i>, 2023.</li>
+  <li>G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan and A. Anandkumar, "Voyager: An open-ended embodied agent with large language models," arXiv:2305.16291, 2023.</li>
+  <li>J. Orkin, "Three states and a plan: The A.I. of F.E.A.R.," Game Developers Conference, 2006.</li>
+  <li>M. Mateas and A. Stern, "Façade: An experiment in building a fully-realized interactive drama," Game Developers Conference, Game Design Track, 2003.</li>
+  <li>M. O. Riedl and V. Bulitko, "Interactive narrative: An intelligent systems approach," <i>AI Magazine</i>, vol. 34, no. 1, pp. 67-77, 2013.</li>
+  <li>K. Valmeekam, M. Marquez, S. Sreedharan and S. Kambhampati, "On the planning abilities of large language models: A critical investigation," in <i>Proc. NeurIPS</i>, 2023.</li>
+  <li>Unity Technologies, "Unity 6 Manual." Available: https://docs.unity3d.com/</li>
+  <li>FastAPI documentation. Available: https://fastapi.tiangolo.com/</li>
+  <li>Sarvam AI, "Text-to-speech API (Bulbul)." Available: https://docs.sarvam.ai/</li>
+  <li>Groq, Google Gemini and OpenRouter API documentation (free tiers), accessed November 2026.</li>
+</ol>
+
+
+
+</body>
+</html>

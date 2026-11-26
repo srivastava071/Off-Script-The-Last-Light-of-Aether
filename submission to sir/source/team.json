@@ -1,0 +1,49 @@
+{
+  "university": "Lovely Professional University",
+  "course": "Capstone Project (CSE339)",
+  "mentor": "Dr. Ravishankar",
+  "members": [
+    {
+      "name": "Devesh Singh",
+      "role": "Database and simulation loop",
+      "registration": "",
+      "mobile": "",
+      "email": ""
+    },
+    {
+      "name": "Devansh Patel",
+      "role": "Backend, API and project setup",
+      "registration": "",
+      "mobile": "",
+      "email": ""
+    },
+    {
+      "name": "Himanshu Srivastava",
+      "role": "LLM integration and character agents",
+      "registration": "",
+      "mobile": "",
+      "email": ""
+    },
+    {
+      "name": "Anurag Patel",
+      "role": "Story design, goal tracking, adaptation logic and endings",
+      "registration": "",
+      "mobile": "",
+      "email": ""
+    },
+    {
+      "name": "Aniket Mondal",
+      "role": "Map, user interface and player controls",
+      "registration": "",
+      "mobile": "",
+      "email": ""
+    },
+    {
+      "name": "Siddhank Kashyap",
+      "role": "Memory, knowledge, dialogue, research and testing",
+      "registration": "",
+      "mobile": "",
+      "email": ""
+    }
+  ]
+}

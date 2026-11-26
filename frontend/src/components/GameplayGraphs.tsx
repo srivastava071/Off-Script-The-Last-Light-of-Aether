@@ -142,7 +142,9 @@ export function ProgressChart({ a, W = 640 }: { a: RunAnalytics; W?: number }) {
           </g>
         ))}
         {a.progress.length > 0 && (
-          <text x={x(a.progress[a.progress.length - 1].time) - 8} y={y(a.progress[a.progress.length - 1].reached) - 8}
+          // Above the last point, or below it when the line has reached the top of the chart.
+          <text x={x(a.progress[a.progress.length - 1].time) - 8}
+            y={y(a.progress[a.progress.length - 1].reached) + (y(a.progress[a.progress.length - 1].reached) < padT + 16 ? 18 : -8)}
             textAnchor="end" fontSize="12" fontWeight="bold" fill={INK}>
             {a.progress[a.progress.length - 1].reached}/{a.beats_total} beats
           </text>

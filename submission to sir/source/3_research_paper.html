@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research Paper - IEEE format</title>
+<style>
+  @page { size: A4; margin: 18mm 14mm 22mm 14mm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.22; color: #000; margin: 0; }
+  .title { font-size: 22pt; text-align: center; line-height: 1.15; margin: 0 0 10pt; }
+  .authors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt 10pt; text-align: center; font-size: 9.5pt; margin-bottom: 14pt; }
+  .authors b { font-size: 10.5pt; font-weight: normal; }
+  .authors i { font-style: italic; }
+  .cols { column-count: 2; column-gap: 5mm; text-align: justify; }
+  p { margin: 0 0 4pt; text-indent: 1em; text-align: justify; hyphens: auto; }
+  p.noi { text-indent: 0; }
+  .abstract { font-weight: bold; font-size: 9pt; text-indent: 0; }
+  .abstract i { font-weight: bold; }
+  .keywords { font-size: 9pt; font-weight: bold; text-indent: 0; margin-bottom: 8pt; }
+  h2 { font-size: 10pt; font-weight: normal; text-align: center; text-transform: uppercase; letter-spacing: 0.4pt; margin: 10pt 0 4pt; break-after: avoid; }
+  h3 { font-size: 10pt; font-weight: normal; font-style: italic; margin: 6pt 0 3pt; break-after: avoid; }
+  ul, ol { margin: 0 0 4pt; padding-left: 14pt; }
+  li { margin-bottom: 2pt; text-align: justify; }
+  figure { margin: 6pt 0 6pt; text-align: center; break-inside: avoid; }
+  figure img { width: 100%; }
+  .cap { font-size: 8pt; text-align: center; margin-top: 2pt; }
+  .cap b { font-weight: normal; }
+  table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 3pt 0 6pt; break-inside: avoid; }
+  th, td { border-top: 0.6pt solid #000; border-bottom: 0.6pt solid #000; padding: 2pt 3pt; text-align: center; vertical-align: top; }
+  th { font-weight: bold; }
+  .tcap { font-size: 8pt; text-align: center; text-transform: uppercase; margin: 6pt 0 2pt; letter-spacing: 0.3pt; }
+  .algo { border-top: 1pt solid #000; border-bottom: 1pt solid #000; font-size: 8.5pt; padding: 3pt 0; margin: 6pt 0; break-inside: avoid; }
+  .algo .head { border-bottom: 0.6pt solid #000; padding-bottom: 2pt; margin-bottom: 2pt; }
+  .algo ol { padding-left: 18pt; margin: 0; }
+  .algo li { text-align: left; margin: 0; }
+  .refs p { text-indent: -16pt; padding-left: 16pt; font-size: 8pt; margin-bottom: 2pt; text-align: left; }
+  svg text { font-family: "Times New Roman", serif; }
+</style>
+</head>
+<body>
+
+<div class="title">Letting a Language Model Direct Game Characters Without Breaking the Rules: Option-Constrained LLM Agents in a 3D Open-World Story Game</div>
+
+<div class="authors">
+  <div><b>Devesh Singh</b><br><i>School of Computer Science and Engineering</i><br>Lovely Professional University<br>Phagwara, Punjab, India</div>
+  <div><b>Devansh Patel</b><br><i>School of Computer Science and Engineering</i><br>Lovely Professional University<br>Phagwara, Punjab, India</div>
+  <div><b>Himanshu Srivastava</b><br><i>School of Computer Science and Engineering</i><br>Lovely Professional University<br>Phagwara, Punjab, India</div>
+  <div><b>Anurag Patel</b><br><i>School of Computer Science and Engineering</i><br>Lovely Professional University<br>Phagwara, Punjab, India</div>
+  <div><b>Aniket Mondal</b><br><i>School of Computer Science and Engineering</i><br>Lovely Professional University<br>Phagwara, Punjab, India</div>
+  <div><b>Siddhank Kashyap</b><br><i>School of Computer Science and Engineering</i><br>Lovely Professional University<br>Phagwara, Punjab, India</div>
+</div>
+
+<div class="cols">
+
+<p class="abstract"><i>Abstract</i>—Large language models (LLMs) can make game characters feel alive, but they also invent facts, take actions the world does not allow, and are too slow to be waited on in a real-time game. We present the design and evaluation of a 3D open-world story game, <i>Off Script: The Last Light of Aether</i>, in which three autonomous characters must work together to finish a story before a deadline, and in which an LLM decides what they do without ever being able to break the game's rules. A rule-based planner lists, for each character and using only what that character knows, the strategies the rules allow at that moment; the LLM may only pick one of them, its choice is checked again when it arrives, and the characters never stop to wait for it. The same idea is applied to free-text radio conversations with the player and to an AI "Director" that chooses camera shots and narrates. A team journal turns long waits into lessons and tests them one at a time across games. In twelve automatically played games, the LLM-directed team completed every objective and finished 19 s faster than the rule-based team, while following a different route than the story planned; the journal correctly rejected the one lesson it found. The game ran at 55.6–57.7 frames per second on an integrated-graphics laptop.</p>
+<p class="keywords"><i>Index Terms</i>—large language models, autonomous agents, interactive narrative, game AI, planning, human–agent interaction</p>
+
+<h2>I. Introduction</h2>
+<p>Most interactive stories sit at one of two extremes. Scripted games give every character a fixed set of behaviours written in advance, which is reliable but quickly feels mechanical. Open-ended AI adventures hand the whole story to a language model, which can respond to anything the player says but soon loses track of the goal and of the world's rules. Our capstone project set out to find a middle ground: a story with a clear goal and a small set of endings, in which the characters are not scripted, yet still keep working towards the goal when things go wrong or when the player interferes.</p>
+<p>We first built this idea as a 2D web game and then rebuilt it as a 3D open-world game, where the characters physically walk, climb, carry items and run from a flood on a one-kilometre island. Moving to a real-time 3D world made three problems much sharper. First, an LLM that suggests an impossible action (walking through a locked gate, repairing without tools) cannot simply be ignored, because the character's body has to do something every frame. Second, a model call takes hundreds of milliseconds or more, and a game running at 60 frames per second cannot wait for it. Third, free LLM tiers limit how often they can be called.</p>
+<p>This paper describes how we addressed these problems and what we observed. Our contributions are:</p>
+<ul>
+  <li>an <b>option-constrained decision loop</b> in which the LLM only selects among rule-generated strategies built from a character's own beliefs, with re-validation on arrival and a non-blocking rule-based fallback;</li>
+  <li>the extension of the same constraint to <b>free-text player conversation</b> and to an <b>LLM Director</b> for camera and narration, with spoken replies;</li>
+  <li>a <b>cross-session learning</b> mechanism that tests one lesson at a time and uses a margin larger than the measured run-to-run noise; and</li>
+  <li>an <b>evaluation</b> comparing rule-based, LLM-directed and learning teams on complete games, together with performance measurements on modest hardware.</li>
+</ul>
+
+<h2>II. Related Work</h2>
+<p><i>LLM agents.</i> ReAct [1] showed that interleaving reasoning and actions lets a language model solve tasks in interactive environments. Reflexion [4] adds verbal self-reflection between attempts, and Voyager [5] uses an LLM to write and refine skills in Minecraft. Generative Agents [2] gave simulated characters memory, reflection and planning, producing believable social behaviour in a sandbox town. These systems trust the model to act in the environment; in our setting the model chooses, but never acts directly.</p>
+<p><i>Planning with verification.</i> Valmeekam et al. [9] found that LLMs on their own are unreliable planners, and Kambhampati et al. [3] argue for LLM-Modulo frameworks, where the model generates candidates and sound external verifiers check them. Our design is close in spirit, but reverses the direction: a sound rule-based planner generates the candidates and the model selects among them, which removes the need to repair invalid plans.</p>
+<p><i>Game AI and interactive narrative.</i> Commercial games commonly use goal-oriented action planning [6] or behaviour trees [10] for reliable character behaviour. Drama managers such as Façade [7] and the broader work surveyed by Riedl and Bulitko [8] steer a story towards good experiences while the player acts freely. Our Director borrows this idea, but limits the LLM to choosing camera shots, narration and a small set of allowed twists.</p>
+
+<h2>III. The Game</h2>
+<p>Aether Island's lighthouse has gone dark. Its Sun Crystal lies in a chamber under a temple on the far side of a ravine, and a storm will arrive in ten minutes. Three friends must bring the crystal back and light the beacon. Aria (the explorer) is fast, can climb the ravine walls and pulls the temple lever fastest. Kabir (the engineer) is slow but is the only one who can repair the bridge, the temple mechanism and the lighthouse lamp. Meera (the scout) finds a hidden forest trail, marks its snares and decodes the temple symbols fastest. The temple gate needs its brass gear refitted, its symbols decoded and its lever pulled; opening it lets the sea in, and the chamber floods two minutes later.</p>
+<p>The story has four endings, ranked from best to worst: <i>The Light Returns</i> (beacon lit along the planned route), <i>An Unexpected Route</i> (beacon lit another way), <i>A Costly Victory</i> (beacon lit but an optional objective failed) and <i>The Last Storm</i> (time ran out or the crystal was lost). In Game mode the player controls one character; in Watch mode all three act alone, which we use for demonstrations and experiments.</p>
+
+<h2>IV. System Architecture</h2>
+<p>The game is built in Unity 6 [11] with the Universal Render Pipeline and a stylized art style chosen for integrated graphics. The decision-making is split as in Fig. 1. A <i>story director</i> holds the true world state and checks every action against the rules. Each character has a <i>body</i> (movement, climbing, animation), an <i>AI steering</i> component that walks it along a navigation mesh, and a <i>rule-based planner</i> that holds the character's beliefs and decides its next step. A separate <i>Brain service</i>, written in Python with FastAPI, talks to the LLM providers (Groq, Google Gemini and OpenRouter on free tiers, tried in order) and to Sarvam AI for speech. A mock provider allows the whole system to run without any keys.</p>
+<figure>
+<svg viewBox="0 0 330 190" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="8.5">
+  <defs><marker id="m" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 z"/></marker></defs>
+  <rect x="2" y="2" width="180" height="186" fill="none" stroke="#000" stroke-dasharray="3 2"/><text x="8" y="13">Unity game (real time)</text>
+  <rect x="12" y="20" width="160" height="28" fill="none" stroke="#000"/><text x="92" y="31" text-anchor="middle">Story director: world state,</text><text x="92" y="42" text-anchor="middle">rules, endings, journal records</text>
+  <rect x="12" y="62" width="160" height="28" fill="none" stroke="#000"/><text x="92" y="73" text-anchor="middle">Rule-based planner (per character)</text><text x="92" y="84" text-anchor="middle">beliefs, options, preference</text>
+  <rect x="12" y="104" width="160" height="22" fill="none" stroke="#000"/><text x="92" y="118" text-anchor="middle">AI steering + body (NavMesh)</text>
+  <rect x="12" y="140" width="76" height="40" fill="none" stroke="#000"/><text x="50" y="157" text-anchor="middle">Radio chat,</text><text x="50" y="168" text-anchor="middle">player</text>
+  <rect x="96" y="140" width="76" height="40" fill="none" stroke="#000"/><text x="134" y="157" text-anchor="middle">Director,</text><text x="134" y="168" text-anchor="middle">camera, voice</text>
+  <rect x="212" y="40" width="112" height="70" fill="none" stroke="#000"/><text x="268" y="55" text-anchor="middle">Brain service</text><text x="268" y="68" text-anchor="middle">/decide /talk /direct</text><text x="268" y="81" text-anchor="middle">/speak /runs /journal</text><text x="268" y="94" text-anchor="middle">budget, strict parsing</text>
+  <rect x="212" y="130" width="112" height="22" fill="none" stroke="#000"/><text x="268" y="144" text-anchor="middle">LLM providers (free tiers)</text>
+  <rect x="212" y="160" width="112" height="22" fill="none" stroke="#000"/><text x="268" y="174" text-anchor="middle">Sarvam AI speech</text>
+  <g stroke="#000" marker-end="url(#m)"><line x1="92" y1="48" x2="92" y2="60"/><line x1="92" y1="90" x2="92" y2="102"/><line x1="172" y1="70" x2="210" y2="70"/><line x1="210" y1="84" x2="174" y2="84"/><line x1="268" y1="110" x2="268" y2="128"/><line x1="172" y1="160" x2="210" y2="105"/><line x1="300" y1="110" x2="300" y2="158"/></g>
+  <text x="176" y="66" font-size="7">options</text><text x="178" y="94" font-size="7">choice</text>
+</svg>
+<div class="cap">Fig. 1. Architecture. The LLM is reached only through the Brain service and only ever returns a choice from a list.</div>
+</figure>
+
+<h2>V. Option-Constrained Decisions</h2>
+<p><i>Beliefs.</i> Each character's planner works from what that character knows. The bridge being broken is visible to everyone, but the hidden trail is known only to whoever found it, until the scout sounds her horn; snares are believed absent until someone finds or springs them.</p>
+<p><i>Enumerating options.</i> The planner's rules are evaluated in priority order. Normally the first rule that applies decides. In <i>enumeration mode</i> every applicable rule adds its strategy to a list instead, so the first entry is exactly what the rules alone would do and the rest are valid alternatives. Each entry carries its target (an item, a station or a place).</p>
+<p><i>Asking the model.</i> A character asks the Brain after a significant event (a repair, a discovered trail, a horn signal, the gate opening, a flood warning, a twist, its own failed action) or when its list of options changes, at most once every 10 real seconds and at most 40 times per game. The request contains the character's persona, a perception written only from its beliefs, recent memories, any kept lessons and the numbered options. The model must answer in JSON with an option number and a one-sentence thought. Algorithm 1 summarises the loop.</p>
+<div class="algo">
+  <div class="head"><b>Algorithm 1</b> Option-constrained decision for one character</div>
+  <ol>
+    <li><b>on</b> trigger <b>and</b> interval elapsed <b>and</b> budget left:</li>
+    <li>&nbsp;&nbsp;O ← planner.Enumerate(beliefs) &nbsp;// O[0] = rule default</li>
+    <li>&nbsp;&nbsp;<b>if</b> |O| &lt; 2 <b>then return</b></li>
+    <li>&nbsp;&nbsp;send async (persona, Perception(beliefs), O)</li>
+    <li>&nbsp;&nbsp;// the character keeps executing its rule step meanwhile</li>
+    <li><b>on</b> answer a:</li>
+    <li>&nbsp;&nbsp;<b>if</b> a is fallback <b>or</b> a ∉ indices(O) <b>then return</b></li>
+    <li>&nbsp;&nbsp;O′ ← planner.Enumerate(beliefs)</li>
+    <li>&nbsp;&nbsp;<b>if</b> O[a] ∉ O′ <b>then return</b> &nbsp;// stale</li>
+    <li>&nbsp;&nbsp;planner.Prefer(O[a], expiry = 120 s)</li>
+    <li><b>on</b> planner decision: <b>if</b> preferred ∈ Enumerate() <b>then</b> execute preferred <b>else</b> execute rule default</li>
+  </ol>
+</div>
+<p><i>Never waiting.</i> The request is asynchronous, the planner always has a valid default, and the world state engine checks every action again when it is executed. A slow, malformed, invalid or missing answer therefore changes nothing. On the Brain side, every call has a timeout, at most one retry, and a shared budget of 20 calls per minute; when no valid answer is obtained, the default is returned and marked as a fallback.</p>
+
+<h2>VI. Conversation, Director and Voice</h2>
+<p><i>Radio.</i> The player can type any message to a teammate. The Brain receives the character's perception and a list of action identifiers that are valid at that moment: switch to one of its options, go to a named place, and, only in Game mode where they can actually be carried out, follow the player or wait; plus "carry on". The model returns a short in-character reply and one identifier. An identifier outside the list is replaced by "none", so the reply can still be shown, but nothing happens. In testing, a request to "swim to the chamber and grab the crystal" was refused by the scout: "I'm not a swimmer, Aria, and that chamber is flooded." Valid orders such as "wait right there" and "follow me" were carried out. We found one early bug of the exact kind this design prevents: "wait" had been offered in Watch mode, where it cannot happen, and a character agreed to wait but kept walking. Offering only executable actions fixed it.</p>
+<p><i>Director.</i> In Watch mode a Director is shown the story beats reached, the latest events and what each character is doing, and chooses to stay on the current character, cut to another, or (if enabled) trigger one allowed twist. It also writes one line of narration, for example "Splinters fly as Kabir drives the final, desperate wedge into the wood."</p>
+<p><i>Voice.</i> Replies and narration are spoken with Sarvam AI text-to-speech [12] in Indian English, one voice per character. Every line is cached, so it is synthesised once, and a per-minute character budget caps the cost.</p>
+
+<h2>VII. Learning Across Games</h2>
+<p>Every game produces a record, including every period in which a character waited while its rules also offered something else. After a Watch game, waits longer than 15 s become candidate lessons in the character's own words ("Last time I waited 78 s at the Temple Entrance. Next time: decode the symbols on the temple door"). The next comparable game applies exactly one untested candidate, so any change in the outcome can be attributed to it. A lesson is kept only if the game reaches a better-ranked ending, or the same ending at least 40 s sooner; otherwise it is rejected and the reason is stored. We chose 40 s after observing that identical rule-based games ended up to 34 s apart, because physics and frame timing differ slightly between runs. Kept lessons are applied by the planner and included in the LLM's perception.</p>
+
+<h2>VIII. Evaluation</h2>
+<p><i>Setup.</i> All runs used the Windows build of the game on a laptop with an Intel Core i5-1235U, 16 GB of memory and Intel Iris Xe integrated graphics. A batch runner launched complete Watch-mode games without a window (<i>batch mode</i>), each game posting its record to the Brain. We compared three conditions: <b>rules</b> (planner only), <b>LLM</b> (planner directed by an LLM, Groq with the <i>qwen3.8-27b</i> model) and <b>learning</b> (planner with the team journal testing lessons). Rules and learning games ran at 8× game speed; LLM games ran at 2× so that, with questions paced in real seconds, the model was consulted a reasonable number of times per game.</p>
+<table>
+  <tr><th>Condition</th><th>Runs</th><th>Endings</th><th>Median time</th><th>Objectives</th><th>LLM decisions / game</th></tr>
+  <tr><td>Rules</td><td>3</td><td>3 × Light Returns</td><td>5:57</td><td>4/4</td><td>–</td></tr>
+  <tr><td>LLM</td><td>3</td><td>3 × Unexpected Route</td><td>5:38</td><td>4/4</td><td>25.3 (6.7 non-default)</td></tr>
+  <tr><td>Learning</td><td>6</td><td>5 × Light Returns, 1 × Unexp. Route</td><td>5:57</td><td>4/4</td><td>–</td></tr>
+</table>
+<div class="tcap">Table I. Outcomes of twelve complete games</div>
+<figure><img src="images/endings.png"><div class="cap">Fig. 2. How each game ended, by condition.</div></figure>
+<figure><img src="images/times.png"><div class="cap">Fig. 3. Story time to the end of each game (dots) and the median (line).</div></figure>
+<p><i>Results.</i> All twelve games completed all four objectives and lit the beacon well before the 10-minute deadline (Table I). The rule-based team was very consistent: three identical endings within 5 s of each other. The LLM-directed team finished 19 s faster in the median, and the model chose a strategy other than the rule default about seven times per game. However, all three LLM games ended as <i>An Unexpected Route</i>. Reading the records explained why: in every LLM game the explorer decided to decode the temple symbols herself (at 2:00–2:11 of story time) instead of waiting for the scout, so the scout never needed to travel to the temple. The beacon was lit sooner, but not along the route the story's ending rules call "planned".</p>
+<p>The learning condition found exactly one candidate lesson, which turned out to be the same idea: the explorer's 78 s wait at the temple. Tested in the first learning game, it produced the same route change and a lower-ranked ending, so it was rejected with that reason. The remaining five games had no further candidates and stayed within the spread of the rule-based games, which is the behaviour we wanted: no change was accepted on the basis of noise.</p>
+<table>
+  <tr><th>Mode (whole story)</th><th>Avg fps</th><th>1% low fps</th><th>Worst frame</th></tr>
+  <tr><td>Watch, rules (6:19)</td><td>55.6</td><td>35.3</td><td>320 ms</td></tr>
+  <tr><td>Game, played (6:22)</td><td>57.7</td><td>43.0</td><td>81 ms</td></tr>
+</table>
+<div class="tcap">Table II. Frame rate, 1920×1080, Medium quality, Intel Iris Xe</div>
+<p><i>Performance and robustness.</i> The game held 55.6–57.7 fps on average over whole stories (Table II), against a target of 30 fps; the frame rate is capped at 60. The asynchronous design meant that model latency never stalled the game: in an earlier whole-story live test, 26 decisions were answered by Groq with an average latency of 678 ms, with no failed calls and no fallbacks, and with the Brain switched off the same story completes on rules alone. Because every executed action passes through the rule check, no character performed an action that the rules do not allow.</p>
+
+<h2>IX. Discussion and Limitations</h2>
+<p>The clearest finding is that constraining the model to rule-generated options did not stop it from being useful: it found a faster plan the rules would not have chosen. At the same time, our ending rules penalised that plan, because they encode one "planned" route. This is a design question rather than a technical one: a story that wants to reward initiative should rank endings by outcome, not by route. The same tension appeared in learning, where the only lesson available was rejected for the same reason.</p>
+<p>The study has clear limits. Three games per condition show a pattern but do not support strong statistical claims, and LLM decisions are not deterministic. Running LLM games at 2× speed reduces the number of decisions per story minute. On the undisturbed story the rule planner rarely waits with a real alternative, so the journal had little to learn; scenarios with twists would give it more. Finally, our results use one model and one provider; others may behave differently.</p>
+
+<h2>X. Conclusion</h2>
+<p>We showed that an LLM can direct the characters of a real-time 3D story game without being able to break its rules and without the game ever waiting for it, by letting a rule-based planner generate options from each character's own beliefs and letting the model only choose. The same constraint carries over to free-text conversation and to an AI Director. In complete games the LLM-directed team was faster and took initiative, and a cautious learning step avoided accepting changes caused by noise. Next we plan to run larger experiments with twists, rank endings by outcome, and add spoken player input.</p>
+
+<h2>Acknowledgment</h2>
+<p>We thank our mentor, Dr. Ravishankar, Lovely Professional University, for his guidance throughout this capstone project.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao, "ReAct: Synergizing reasoning and acting in language models," in <i>Proc. Int. Conf. Learning Representations (ICLR)</i>, 2023.</p>
+<p>[2] J. S. Park, J. C. O'Brien, C. J. Cai, M. R. Morris, P. Liang, and M. S. Bernstein, "Generative agents: Interactive simulacra of human behavior," in <i>Proc. ACM Symp. User Interface Software and Technology (UIST)</i>, 2023.</p>
+<p>[3] S. Kambhampati, K. Valmeekam, L. Guan, M. Verma, K. Stechly, S. Bhambri, L. Saldyt, and A. Murthy, "Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks," in <i>Proc. Int. Conf. Machine Learning (ICML)</i>, 2024.</p>
+<p>[4] N. Shinn, F. Cassano, A. Gopinath, E. Berman, K. Narasimhan, and S. Yao, "Reflexion: Language agents with verbal reinforcement learning," in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2023.</p>
+<p>[5] G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, and A. Anandkumar, "Voyager: An open-ended embodied agent with large language models," arXiv:2305.16291, 2023.</p>
+<p>[6] J. Orkin, "Three states and a plan: The A.I. of F.E.A.R.," in <i>Proc. Game Developers Conf. (GDC)</i>, 2006.</p>
+<p>[7] M. Mateas and A. Stern, "Façade: An experiment in building a fully-realized interactive drama," in <i>Proc. Game Developers Conf., Game Design Track</i>, 2003.</p>
+<p>[8] M. O. Riedl and V. Bulitko, "Interactive narrative: An intelligent systems approach," <i>AI Magazine</i>, vol. 34, no. 1, pp. 67–77, 2013.</p>
+<p>[9] K. Valmeekam, M. Marquez, S. Sreedharan, and S. Kambhampati, "On the planning abilities of large language models: A critical investigation," in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2023.</p>
+<p>[10] M. Colledanchise and P. Ögren, <i>Behavior Trees in Robotics and AI: An Introduction</i>. Boca Raton, FL, USA: CRC Press, 2018.</p>
+<p>[11] Unity Technologies, "Unity 6 user manual." [Online]. Available: https://docs.unity3d.com/</p>
+<p>[12] Sarvam AI, "Text-to-speech API (Bulbul)." [Online]. Available: https://docs.sarvam.ai/</p>
+</div>
+
+</div>
+</body>
+</html>
