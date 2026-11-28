@@ -12,6 +12,9 @@ from pydantic import BaseModel, Field, field_validator
 
 CHARACTERS = ("Aria", "Kabir", "Meera")
 
+# Language of spoken lines: "en" (Indian English) or "hinglish" (Hindi in Roman letters on screen, a Hindi voice).
+Language = Literal["en", "hinglish"]
+
 
 class Option(BaseModel):
     strategy: str = Field(min_length=1, max_length=64)      # e.g. "repair_bridge"
@@ -61,12 +64,14 @@ class Health(BaseModel):
     stats: dict
     voice: str = "off"                                      # "sarvam:bulbul:v3" when character voices are on
     voice_stats: dict = Field(default_factory=dict)
+    listen: str = "off"                                     # speech-to-text for the radio: "sarvam" / "groq" / "off"
 
 
 class SpeakRequest(BaseModel):
     """A line to say out loud in a character's voice (radio replies, the Director's narration)."""
     role: Literal["Aria", "Kabir", "Meera", "Narrator"]
     text: str = Field(min_length=1, max_length=600)
+    language: Literal["en-IN", "hi-IN"] = "en-IN"           # hi-IN: text is Devanagari, spoken by a Hindi voice
 
 
 # ---------------------------------------------------------------- Phase 10: radio conversations
@@ -85,6 +90,7 @@ class TalkRequest(BaseModel):
     options: list[Option] = Field(default_factory=list, max_length=8)   # plans the rules allow (an order may pick one)
     places: list[Place] = Field(default_factory=list, max_length=8)     # where it could be sent
     can_follow: bool = True                                 # "follow me" / "wait" exist only while the player plays (Game Mode)
+    language: Language = "en"
     run_id: str | None = Field(default=None, max_length=64)
 
 
@@ -93,6 +99,7 @@ ActionKind = Literal["none", "option", "goto", "follow", "wait", "carry_on"]
 
 class TalkResponse(BaseModel):
     reply: str                                              # what the explorer says back (radio subtitle)
+    speak: str | None = None                                # Hinglish only: the same words in Devanagari, for the voice
     action: ActionKind = "none"
     value: str | None = None                                # option strategy, or place id
     source: Literal["llm", "mock", "fallback"]
@@ -118,6 +125,7 @@ class DirectRequest(BaseModel):
     recent: list[str] = Field(default_factory=list, max_length=10)   # latest events, most recent last
     characters: list[CharacterState] = Field(min_length=1, max_length=3)
     choices: list[Option] = Field(min_length=1, max_length=10)       # "stay", "follow_Kabir", "twist_coast_road", ...
+    language: Language = "en"
     run_id: str | None = Field(default=None, max_length=64)
 
 
@@ -125,7 +133,51 @@ class DirectResponse(BaseModel):
     choice: int
     strategy: str
     narration: str | None = None                            # one line for the screen, like a film's narrator
+    speak: str | None = None                                # Hinglish only: the narration in Devanagari, for the voice
     source: Literal["llm", "mock", "fallback"]
     provider: str | None = None
     latency_ms: int = 0
     note: str | None = None
+
+
+# ---------------------------------------------------------------- quick wins: teammates chatting, voice input
+
+class BanterSide(BaseModel):
+    name: Literal["Aria", "Kabir", "Meera"]
+    doing: str = Field(default="", max_length=160)
+    perception: Perception
+
+
+class BanterRequest(BaseModel):
+    """Two explorers meet: each says one short line to the other, from what each of them knows."""
+    place: str = Field(default="", max_length=80)
+    a: BanterSide
+    b: BanterSide
+    recent: list[str] = Field(default_factory=list, max_length=8)
+    language: Language = "en"
+
+    @field_validator("b")
+    @classmethod
+    def _two_people(cls, v: BanterSide, info) -> BanterSide:
+        a = info.data.get("a")
+        if a is not None and a.name == v.name:
+            raise ValueError("banter needs two different explorers")
+        return v
+
+
+class BanterResponse(BaseModel):
+    a_line: str
+    b_line: str
+    a_speak: str | None = None                              # Hinglish only: Devanagari for the voice
+    b_speak: str | None = None
+    source: Literal["llm", "mock", "fallback"]
+    provider: str | None = None
+    latency_ms: int = 0
+
+
+class ListenResponse(BaseModel):
+    """What the player said into the microphone ("" when nothing was understood or speech-to-text is off)."""
+    text: str = ""
+    language: str | None = None
+    source: Literal["sarvam", "groq", "off", "failed"] = "off"
+    latency_ms: int = 0

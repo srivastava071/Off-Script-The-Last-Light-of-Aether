@@ -20,7 +20,7 @@ namespace OffScript.Audio
         /// <summary>Someone is speaking (the music ducks).</summary>
         public static bool Speaking => Instance != null && (Instance._radio.isPlaying || Instance._narrator.isPlaying);
 
-        struct Line { public string Role, Text; public float At; }
+        struct Line { public string Role, Text, Speak; public float At; }
         readonly Queue<Line> _queue = new Queue<Line>();
         AudioSource _radio, _narrator;
         bool _busy;
@@ -67,30 +67,37 @@ namespace OffScript.Audio
         // ------------------------------------------------------------------ what gets spoken
 
         /// <summary>A teammate's reply to the player (Voices: "Replies & narrator" or "All radio").</summary>
-        public static void Reply(string role, string text)
+        public static void Reply(string role, string text, string speak = null)
         {
-            if (GameSettings.Voices == 1) Enqueue(role, text);      // "All radio" speaks it through OnRadio instead
+            // "All radio" speaks plain lines through OnRadio; a Hindi line is queued here so it keeps its Devanagari
+            if (GameSettings.Voices == 1 || (GameSettings.Voices == 2 && !string.IsNullOrEmpty(speak))) Enqueue(role, text, speak);
+        }
+
+        /// <summary>One explorer talking to another when they meet (the chatter); spoken whenever voices are on.</summary>
+        public static void Chat(string role, string text, string speak = null)
+        {
+            if (GameSettings.Voices >= 1) Enqueue(role, text, speak);
         }
 
         /// <summary>The Director's narration (Watch Mode).</summary>
-        public static void Narrate(string text)
+        public static void Narrate(string text, string speak = null)
         {
-            if (GameSettings.Voices >= 1) Enqueue("Narrator", text);
+            if (GameSettings.Voices >= 1) Enqueue("Narrator", text, speak);
         }
 
         void OnRadio(Party.RadioLine line)
         {
-            if (GameSettings.Voices < 2 || string.IsNullOrEmpty(line.Who)) return;
+            if (GameSettings.Voices < 2 || string.IsNullOrEmpty(line.Who) || line.Voiced) return;
             if (System.Array.IndexOf(Roles, line.Who) >= 0) Enqueue(line.Who, line.Text);
             else if (line.Who == "Storm Radio") Enqueue("Narrator", line.Text);
         }
 
-        static void Enqueue(string role, string text)
+        static void Enqueue(string role, string text, string speak = null)
         {
             var me = Instance;
             if (me == null || string.IsNullOrEmpty(text) || !BrainClient.Online || !BrainClient.VoiceOn) return;
             if (me._queue.Count >= 4) me._queue.Dequeue();          // never build up a backlog
-            me._queue.Enqueue(new Line { Role = role, Text = text, At = Time.unscaledTime });
+            me._queue.Enqueue(new Line { Role = role, Text = text, Speak = speak, At = Time.unscaledTime });
             if (!me._busy) me.StartCoroutine(me.Run());
         }
 
@@ -117,7 +124,10 @@ namespace OffScript.Audio
 
         IEnumerator Fetch(Line line, System.Action<AudioClip> done)
         {
-            string body = "{\"role\":" + Q(line.Role) + ",\"text\":" + Q(line.Text) + "}";
+            // a Hinglish line has its Devanagari twin for the Hindi voice; otherwise Indian English
+            bool hindi = !string.IsNullOrEmpty(line.Speak);
+            string body = "{\"role\":" + Q(line.Role) + ",\"text\":" + Q(hindi ? line.Speak : line.Text) +
+                          ",\"language\":" + Q(hindi ? "hi-IN" : "en-IN") + "}";
             string url = BrainClient.Url + "/speak";
             using (var req = new UnityWebRequest(url, "POST"))
             {

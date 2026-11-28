@@ -33,7 +33,7 @@ namespace OffScript.Brains
         public CharacterBody Active => ActiveIndex >= 0 ? members[ActiveIndex] : null;
         public bool Switching { get; private set; }
 
-        public struct RadioLine { public float Time; public string Who; public Color Color; public string Text; }
+        public struct RadioLine { public float Time; public string Who; public Color Color; public string Text; public bool Voiced; }
         public readonly List<RadioLine> Radio = new List<RadioLine>();
         public event System.Action<RadioLine> RadioSpoke;
 
@@ -233,9 +233,12 @@ namespace OffScript.Brains
             Debug.Log($"[Radio] {(who.Length > 0 ? who + ": " : "")}{text}");
         }
 
-        public void Say(CharacterBody who, string text)
+        /// <param name="voiced">The line is already being spoken elsewhere (a Hindi reply, a chat), so "All radio" skips it.</param>
+        public void Say(CharacterBody who, string text) => Say(who, text, false);
+
+        public void Say(CharacterBody who, string text, bool voiced)
         {
-            var line = new RadioLine { Time = Time.unscaledTime, Who = who.Current.Name, Color = who.Current.Color, Text = text };
+            var line = new RadioLine { Time = Time.unscaledTime, Who = who.Current.Name, Color = who.Current.Color, Text = text, Voiced = voiced };
             Radio.Add(line);
             if (Radio.Count > 30) Radio.RemoveAt(0);
             RadioSpoke?.Invoke(line);

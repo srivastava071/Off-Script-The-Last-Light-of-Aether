@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import re
 
-from brain.schemas import DecideRequest, DirectRequest, Perception, TalkRequest
+from brain.schemas import BanterRequest, DecideRequest, DirectRequest, Perception, TalkRequest
 
 PERSONAS = {
     "Aria": ("The Explorer", "Brave, curious, resourceful and occasionally impulsive.",
@@ -62,6 +62,28 @@ def situation(p: Perception) -> str:
 def clean_line(text: str | None, limit: int) -> str | None:
     text = " ".join(THINK_BLOCK.sub("", text or "").split()).strip().strip('"')
     return text[:limit] or None
+
+
+# ---------------------------------------------------------------- Hinglish (quick wins)
+
+def hinglish_rule(what: str) -> str:
+    """Asks for Hinglish on screen (Roman letters, so the game's fonts show it) plus Devanagari for the Hindi voice."""
+    return (f" Write {what} in Hinglish: everyday Hindi written in Roman (English) letters, mixed with common English "
+            'words, the way friends in India talk (for example: "Bridge ready hai, ab temple chalo!"). Keep names and '
+            "place names as they are.")
+
+
+def parse_speak(text: str, key: str = "speak") -> str | None:
+    """The Devanagari version of a Hinglish line (for the Hindi voice), if the answer has one."""
+    m = ANY_JSON.search(THINK_BLOCK.sub("", text or ""))
+    if not m:
+        return None
+    try:
+        data = json.loads(m.group(0))
+    except ValueError:
+        return None
+    value = data.get(key) if isinstance(data, dict) else None
+    return clean_line(value, 300) if isinstance(value, str) else None
 
 
 # ---------------------------------------------------------------- decisions (Phase 9)
@@ -125,9 +147,14 @@ def talk_messages(req: TalkRequest) -> list[dict[str, str]]:
         f"{who} speaks to you over the radio. Answer in character, briefly: one or two short spoken sentences, no stage "
         "directions. Use only what you know from the situation below; if you don't know something, say so. If the "
         "message asks you to do something, you may agree by choosing ONE action id from the list; if it is impossible "
-        'or unwise, say why and choose "none". Never claim to do something that is not in the list.\n'
-        'Answer with JSON only: {"reply": "<what you say>", "action": "<one action id>"}'
+        'or unwise, say why and choose "none". Never claim to do something that is not in the list.'
     )
+    if req.language == "hinglish":
+        system += (hinglish_rule("your reply") + "\n"
+                   'Answer with JSON only: {"reply": "<what you say, Hinglish in Roman letters>", '
+                   '"speak": "<the same words in Devanagari script>", "action": "<one action id>"}')
+    else:
+        system += '\nAnswer with JSON only: {"reply": "<what you say>", "action": "<one action id>"}'
     user = (f"{situation(req.perception)}\n\nThe radio message: \"{req.message}\"\n\nActions you can take:\n" +
             "\n".join(f"- {a}" for a in talk_actions(req)))
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -175,9 +202,14 @@ def direct_messages(req: DirectRequest) -> list[dict[str, str]]:
         "may rarely choose an allowed twist to raise the stakes. Don't cut away from a moment that is still unfolding.\n"
         "You may ONLY choose one of the numbered choices. Also write one line of narration for the screen: under 18 "
         "words, present tense, evocative, no game-mechanics words. Describe only what the chosen explorer is doing right "
-        "now or what has just happened in the latest events, never something that hasn't happened yet.\n"
-        'Answer with JSON only: {"choice": <number>, "narration": "<one line>"}'
+        "now or what has just happened in the latest events, never something that hasn't happened yet."
     )
+    if req.language == "hinglish":
+        system += (hinglish_rule("the narration") + "\n"
+                   'Answer with JSON only: {"choice": <number>, "narration": "<one line, Hinglish in Roman letters>", '
+                   '"speak": "<the same line in Devanagari script>"}')
+    else:
+        system += '\nAnswer with JSON only: {"choice": <number>, "narration": "<one line>"}'
     chars = "\n".join(f"- {c.name}: at {c.place}, {c.doing}" for c in req.characters)
     numbered = "\n".join(f"{i}. {o.summary}" for i, o in enumerate(req.choices, 1))
     user = (f"Time {req.time_seconds:.0f} s. Sky: {req.storm or 'unknown'}. The camera is on {req.focus}.\n"
@@ -185,3 +217,49 @@ def direct_messages(req: DirectRequest) -> list[dict[str, str]]:
             f"Latest events: {' '.join(req.recent) or 'none'}\n"
             f"The explorers:\n{chars}\n\nChoices:\n{numbered}")
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+# ---------------------------------------------------------------- teammates chatting (quick wins)
+
+MAX_BANTER = 120
+
+
+def banter_messages(req: BanterRequest) -> list[dict[str, str]]:
+    a, b = req.a, req.b
+    system = (
+        f"Write a very short exchange between two explorers on Aether Island who just met{' at ' + req.place if req.place else ''}: "
+        f"{a.name} says one line to {b.name}, then {b.name} answers. They are racing to relight the lighthouse before a "
+        "storm. Each line is natural spoken dialogue, under 14 words, in character, about what they are doing, what "
+        "they know or what worries them. Each may only use what they know (below); never invent new facts, never "
+        "claim to carry something their view doesn't list, and never promise an action. No stage directions."
+    )
+    if req.language == "hinglish":
+        system += (hinglish_rule("both lines") + "\n"
+                   'Answer with JSON only: {"a": "<' + a.name + '\'s line, Hinglish>", "b": "<' + b.name + '\'s reply, Hinglish>", '
+                   '"a_speak": "<a in Devanagari>", "b_speak": "<b in Devanagari>"}')
+    else:
+        system += '\nAnswer with JSON only: {"a": "<' + a.name + '\'s line>", "b": "<' + b.name + '\'s reply>"}'
+    user = (f"{a.name} ({PERSONAS[a.name][0]}), now {a.doing or 'between tasks'}. {a.name}'s own view ('you' means {a.name}):\n"
+            f"{situation(a.perception)}\n\n"
+            f"{b.name} ({PERSONAS[b.name][0]}), now {b.doing or 'between tasks'}. {b.name}'s own view ('you' means {b.name}):\n"
+            f"{situation(b.perception)}\n\n"
+            f"Latest events: {' '.join(req.recent) or 'none'}")
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def parse_banter(text: str) -> tuple[str, str, str | None, str | None] | None:
+    """(a line, b line, a in Devanagari, b in Devanagari), or None if both lines aren't there."""
+    m = ANY_JSON.search(THINK_BLOCK.sub("", text or ""))
+    if not m:
+        return None
+    try:
+        data = json.loads(m.group(0))
+    except ValueError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    get = lambda k, n: clean_line(data.get(k), n) if isinstance(data.get(k), str) else None  # noqa: E731
+    a, b = get("a", MAX_BANTER), get("b", MAX_BANTER)
+    if not a or not b:
+        return None
+    return a, b, get("a_speak", 300), get("b_speak", 300)

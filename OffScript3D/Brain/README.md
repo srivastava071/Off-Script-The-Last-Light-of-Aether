@@ -54,6 +54,16 @@ never logged or returned.
 
 `POST /speak` — `{"role": "Kabir", "text": "…"}` → WAV audio in that character's voice (Sarvam AI Bulbul), or 204 when voices
 are off. Needs `SARVAM_API_KEY` in `.env`; lines are cached in `.cache/tts` and limited by `VOICE_CHARS_PER_MINUTE`.
+`"language": "hi-IN"` speaks Devanagari text with a Hindi voice.
+
+`POST /listen?lang=en|hinglish` — a WAV recording in the body (the player holding V) → `{"text": "…", "source": "sarvam"}`.
+Sarvam speech-to-text (`saaras:v4`; Hinglish comes back in Roman letters), Groq Whisper as the backup, at most 12 a minute.
+
+`POST /banter` — two explorers who just met, each with its own Perception → `{"a_line": "…", "b_line": "…"}`. Lines come
+only from what each one believes; without an LLM, built-in lines chosen by the story's state.
+
+Hinglish: `/talk`, `/direct` and `/banter` take `"language": "hinglish"`. Subtitles come back in Roman letters (the game's
+fonts can show them) with a `speak` twin in Devanagari for the Hindi voice.
 
 `POST /runs` — a finished run's record (sent by the game) → stored in `data/runs/`, the tested lesson judged, new lessons found.
 `GET /journal` — recent runs and lessons · `GET /journal/plan?test=1` — lessons for the next run · `DELETE /journal` — start fresh.

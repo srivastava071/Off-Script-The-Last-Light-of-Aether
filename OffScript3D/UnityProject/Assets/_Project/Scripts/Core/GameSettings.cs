@@ -61,6 +61,24 @@ namespace OffScript.Core
             set { PlayerPrefs.SetInt("voices", ((value % 3) + 3) % 3); Save(); }
         }
 
+        /// <summary>Spoken language of AI replies, chats and narration: English, or Hinglish (Hindi in Roman letters on
+        /// screen, spoken by a Hindi voice). Needs the Brain; without it the built-in lines stay in English.</summary>
+        public static bool Hinglish
+        {
+            get => PlayerPrefs.GetString("language", "English") == "Hinglish";
+            set { PlayerPrefs.SetString("language", value ? "Hinglish" : "English"); Save(); }
+        }
+
+        /// <summary>"en" or "hinglish", as the Brain expects it.</summary>
+        public static string LanguageCode => Hinglish ? "hinglish" : "en";
+
+        /// <summary>Teammates chat with each other when they meet.</summary>
+        public static bool Chatter
+        {
+            get => PlayerPrefs.GetInt("chatter", 1) == 1;
+            set { PlayerPrefs.SetInt("chatter", value ? 1 : 0); Save(); }
+        }
+
         /// <summary>Teammates use lessons from the team journal (and Watch Mode tests new ones). Needs the Brain.</summary>
         public static bool Learning
         {

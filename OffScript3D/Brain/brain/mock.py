@@ -96,3 +96,41 @@ def mock_direct(req: DirectRequest) -> tuple[int, str]:
         latest = latest.split("]", 1)[1].strip()
     narration = latest[:150] if latest else "The storm gathers on the horizon while the three explorers work."
     return choice, narration
+
+
+from brain.schemas import BanterRequest  # noqa: E402
+
+# Lines for when no LLM is available: chosen from what the two explorers believe, so they never state a falsehood.
+_BANTER = {
+    "bridge": [("Is the bridge going to hold, Kabir?", "Give me the timber and it will."),
+               ("We need that bridge fixed, fast.", "One plank at a time. It'll hold.")],
+    "gate": [("That temple door won't open by itself.", "Gear, symbols, lever. We'll crack it."),
+             ("Anyone figured out those symbols yet?", "Not yet, but we're close.")],
+    "flood": [("The chamber is filling with water!", "Then we move. Now."),
+              ("Hear that? The sea is coming in.", "Grab the crystal and run.")],
+    "crystal": [("The crystal! Get it to the lighthouse.", "Already running. Cover me."),
+                ("Careful with that crystal.", "I won't drop it, promise.")],
+    "lamp": [("Is the lamp ready for the crystal?", "Not yet. The lamp still needs fixing."),
+             ("The beacon is our only chance.", "Then let's not waste a second.")],
+    "any": [("Storm's getting closer.", "Then we work faster."),
+            ("Good to see you in one piece.", "Same to you. Keep going.")],
+}
+
+
+def mock_banter(req: BanterRequest) -> tuple[str, str]:
+    beliefs = " ".join(req.a.perception.beliefs + req.b.perception.beliefs).lower()
+    carrying = " ".join(req.a.perception.carrying + req.b.perception.carrying).lower()
+    if "floods in" in beliefs:
+        topic = "flood"
+    elif "crystal" in carrying:
+        topic = "crystal"
+    elif "bridge over the ravine is broken" in beliefs:
+        topic = "bridge"
+    elif "temple door is shut" in beliefs:
+        topic = "gate"
+    elif "lamp is broken" in beliefs:
+        topic = "lamp"
+    else:
+        topic = "any"
+    pairs = _BANTER[topic]
+    return pairs[int(req.a.perception.time_seconds // 30) % len(pairs)]

@@ -87,14 +87,14 @@ namespace OffScript.Brains
                 {
                     LastNarration = a.narration;
                     Narrate?.Invoke(a.narration);
-                    OffScript.Audio.VoicePlayer.Narrate(a.narration);
+                    OffScript.Audio.VoicePlayer.Narrate(a.narration, a.speak);
                 }
                 Debug.Log($"[Director] {a.strategy} ({a.source}) — {a.narration}");
             }
         }
 
         [System.Serializable]
-        class Answer { public int choice; public string strategy; public string narration; public string source; public string provider; }
+        class Answer { public int choice; public string strategy; public string narration; public string speak; public string source; public string provider; }
 
         // ------------------------------------------------------------------ what the Director may do
 
@@ -143,6 +143,7 @@ namespace OffScript.Brains
             var d = director;
             var sb = new StringBuilder("{");
             sb.Append($"\"time_seconds\":{d.Now.ToString("0", CultureInfo.InvariantCulture)},");
+            sb.Append($"\"language\":\"{OffScript.Core.GameSettings.LanguageCode}\",");
             var storm = OffScript.Environment.StormController.Instance;
             sb.Append($"\"storm\":{Q(storm != null ? storm.PhaseName : "")},");
             sb.Append($"\"focus\":{Q(party.Active.Current.Name)},");

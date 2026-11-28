@@ -21,13 +21,15 @@ from fastapi import FastAPI
 
 from brain.config import Settings, load_settings
 from brain.llm import LLMService
-from brain.mock import mock_decide, mock_direct, mock_talk
-from brain.prompts import decide_messages, direct_messages, parse_choice, parse_talk, talk_messages
-from brain.schemas import (DecideRequest, DecideResponse, DirectRequest, DirectResponse, Health, SpeakRequest,
-                           TalkRequest, TalkResponse)
+from brain.listen import Listener
+from brain.mock import mock_banter, mock_decide, mock_direct, mock_talk
+from brain.prompts import (banter_messages, decide_messages, direct_messages, parse_banter, parse_choice, parse_speak,
+                           parse_talk, talk_messages)
+from brain.schemas import (BanterRequest, BanterResponse, DecideRequest, DecideResponse, DirectRequest, DirectResponse,
+                           Health, ListenResponse, SpeakRequest, TalkRequest, TalkResponse)
 from brain.voice import DEFAULT_VOICES, SarvamVoice, Voice
 from brain.journal import Journal
-from fastapi import Response
+from fastapi import Request, Response
 from brain.config import BRAIN_ROOT
 
 log = logging.getLogger("brain")
@@ -44,8 +46,13 @@ def make_voice(settings: Settings, client: httpx.AsyncClient) -> SarvamVoice | N
                        cache_dir=BRAIN_ROOT / ".cache" / "tts")
 
 
+def make_listener(settings: Settings, client: httpx.AsyncClient) -> Listener:
+    groq = next((p for p in settings.providers if p.name == "groq"), None)
+    return Listener(client, sarvam_key=settings.sarvam_api_key, groq=groq)
+
+
 def create_app(settings: Settings | None = None, llm: LLMService | None = None,
-               voice: SarvamVoice | None = None) -> FastAPI:
+               voice: SarvamVoice | None = None, listener: Listener | None = None) -> FastAPI:
     settings = settings or load_settings()
 
     @asynccontextmanager
@@ -53,6 +60,7 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None,
         client = httpx.AsyncClient()
         app.state.llm = llm if llm is not None else LLMService.from_settings(settings, client)
         app.state.voice = voice if voice is not None else make_voice(settings, client)
+        app.state.listener = listener if listener is not None else make_listener(settings, client)
         log.info("Voices: %s", app.state.voice.label if app.state.voice else "off (no SARVAM_API_KEY)")
         mode = "live (" + ", ".join(settings.labels) + ")" if app.state.llm else "mock"
         log.info("Brain ready: %s", mode)
@@ -70,7 +78,8 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None,
         stats = service.stats.as_dict() if service else {"mock_calls": app.state.mock_calls}
         v: SarvamVoice | None = app.state.voice
         return Health(mode="live" if service else "mock", providers=settings.labels if service else [], stats=stats,
-                      voice=v.label if v else "off", voice_stats=v.stats.as_dict() if v else {})
+                      voice=v.label if v else "off", voice_stats=v.stats.as_dict() if v else {},
+                      listen=app.state.listener.label if getattr(app.state, "listener", None) else "off")
 
     # ------------------------------------------------------------------ Phase 11: the team journal
 
@@ -98,7 +107,7 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None,
     async def speak(req: SpeakRequest) -> Response:
         """WAV audio of the line in the role's voice; 204 (no content) when voices are off or unavailable."""
         v: SarvamVoice | None = app.state.voice
-        audio = await v.speak(req.role, req.text) if v else None
+        audio = await v.speak(req.role, req.text, req.language) if v else None
         if audio is None:
             return Response(status_code=204)
         return Response(content=audio, media_type="audio/wav")
@@ -140,7 +149,8 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None,
                                 latency_ms=int((time.monotonic() - start) * 1000),
                                 note="no LLM answer" if answer is None else "the answer wasn't usable")
         reply, action, value = parsed
-        return TalkResponse(reply=reply, action=action, value=value, source="llm",
+        speak = parse_speak(answer.text) if req.language == "hinglish" else None
+        return TalkResponse(reply=reply, speak=speak, action=action, value=value, source="llm",
                             provider=f"{answer.provider}:{answer.model}", latency_ms=answer.latency_ms)
 
     @app.post("/direct", response_model=DirectResponse)
@@ -160,8 +170,36 @@ def create_app(settings: Settings | None = None, llm: LLMService | None = None,
                                   latency_ms=int((time.monotonic() - start) * 1000),
                                   note="no LLM answer" if answer is None else "the answer didn't name one of the choices")
         i, narration = parsed
-        return DirectResponse(choice=i, strategy=req.choices[i].strategy, narration=narration, source="llm",
+        speak = parse_speak(answer.text) if req.language == "hinglish" else None
+        return DirectResponse(choice=i, strategy=req.choices[i].strategy, narration=narration, speak=speak, source="llm",
                               provider=f"{answer.provider}:{answer.model}", latency_ms=answer.latency_ms)
+
+    @app.post("/banter", response_model=BanterResponse)
+    async def banter(req: BanterRequest) -> BanterResponse:
+        """Two explorers meet and exchange a line each, from what each of them knows."""
+        start = time.monotonic()
+        service: LLMService | None = app.state.llm
+        answer = await service.complete(banter_messages(req), max_tokens=220, temperature=0.9) if service else None
+        parsed = parse_banter(answer.text) if answer else None
+        if parsed is None:
+            if service is None:
+                app.state.mock_calls += 1
+            a, b = mock_banter(req)
+            return BanterResponse(a_line=a, b_line=b, source="mock" if service is None else "fallback",
+                                  latency_ms=int((time.monotonic() - start) * 1000))
+        a, b, a_speak, b_speak = parsed
+        hindi = req.language == "hinglish"
+        return BanterResponse(a_line=a, b_line=b, a_speak=a_speak if hindi else None, b_speak=b_speak if hindi else None,
+                              source="llm", provider=f"{answer.provider}:{answer.model}", latency_ms=answer.latency_ms)
+
+    @app.post("/listen", response_model=ListenResponse)
+    async def listen(request: Request, lang: str = "en") -> ListenResponse:
+        """The radio's microphone: a WAV recording in the body, what the player said back."""
+        start = time.monotonic()
+        wav = await request.body()
+        text, language, source = await app.state.listener.transcribe(wav, hinglish=lang == "hinglish")
+        return ListenResponse(text=text[:240], language=language, source=source,
+                              latency_ms=int((time.monotonic() - start) * 1000))
 
     return app
 

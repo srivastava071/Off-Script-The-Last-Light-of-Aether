@@ -178,7 +178,7 @@ namespace OffScript.Brains
         public string LastOrder { get; private set; }
         float _orderAt;
 
-        public struct Reply { public string Text, Action, Value, Source, Provider; public bool Ok; }
+        public struct Reply { public string Text, Speak, Action, Value, Source, Provider; public bool Ok; }
 
         /// <summary>
         /// The player speaks on the radio. The Brain answers in character and may pick one allowed action: one of the
@@ -199,6 +199,7 @@ namespace OffScript.Brains
             foreach (var id in placeIds) { w.Begin(); w.Str("id", id); w.Str("name", IslandLayout.GetPlace(id).Name); w.End(); }
             w.EndArr();
             w.Key("can_follow"); w.Raw(canFollow ? "true" : "false");
+            w.Str("language", OffScript.Core.GameSettings.LanguageCode);
             w.End();
             using (var req = new UnityWebRequest(BrainClient.Url + "/talk", "POST"))
             {
@@ -216,12 +217,24 @@ namespace OffScript.Brains
                 var a = JsonUtility.FromJson<TalkAnswer>(req.downloadHandler.text);
                 BrainClient.ReportAnswer(a.source);
                 Debug.Log($"[Radio→{body.Current.Name}] \"{message}\" → \"{a.reply}\" [{a.action} {a.value}] ({a.source})");
-                done?.Invoke(new Reply { Ok = true, Text = a.reply, Action = a.action, Value = a.value, Source = a.source, Provider = a.provider });
+                done?.Invoke(new Reply { Ok = true, Text = a.reply, Speak = a.speak, Action = a.action, Value = a.value, Source = a.source, Provider = a.provider });
             }
         }
 
         [System.Serializable]
-        class TalkAnswer { public string reply; public string action; public string value; public string source; public string provider; public int latency_ms; }
+        class TalkAnswer { public string reply; public string speak; public string action; public string value; public string source; public string provider; public int latency_ms; }
+
+        /// <summary>This explorer for a chat with a teammate (/banter): name, what it's doing, its Perception.</summary>
+        public string BanterSide(string doing)
+        {
+            var w = new Json();
+            w.Begin();
+            w.Str("name", body.Current.Name);
+            w.Str("doing", doing ?? "");
+            WritePerception(w);
+            w.End();
+            return w.ToString();
+        }
 
         IEnumerable<string> Beliefs()
         {
@@ -308,6 +321,8 @@ namespace OffScript.Brains
         public static string LastError { get; private set; }
         /// <summary>The Brain can speak (it has a Sarvam key).</summary>
         public static bool VoiceOn { get; private set; }
+        /// <summary>The Brain can turn the microphone into text (it has a Sarvam or Groq key).</summary>
+        public static bool ListenOn { get; private set; }
 
         /// <summary>One line for menus and the map: "LLM Brain (live: groq:…), 12 decisions" / "rules only".</summary>
         public static string Describe()
@@ -342,10 +357,11 @@ namespace OffScript.Brains
                 Mode = h.mode;
                 Providers = h.providers != null ? string.Join(", ", h.providers) : "";
                 VoiceOn = !string.IsNullOrEmpty(h.voice) && h.voice != "off";
+                ListenOn = !string.IsNullOrEmpty(h.listen) && h.listen != "off";
                 if (!was) Debug.Log($"[Brain] connected: {Mode}{(Providers.Length > 0 ? " (" + Providers + ")" : "")} at {Url}");
             }
         }
 
-        [System.Serializable] class HealthAnswer { public string status; public string mode; public string[] providers; public string voice; }
+        [System.Serializable] class HealthAnswer { public string status; public string mode; public string[] providers; public string voice; public string listen; }
     }
 }

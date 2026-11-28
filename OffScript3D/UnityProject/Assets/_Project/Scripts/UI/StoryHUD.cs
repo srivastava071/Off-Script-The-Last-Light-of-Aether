@@ -127,7 +127,7 @@ namespace OffScript.UI
             string k(string x) => UIKit.Key(x);
             UIKit.Label(help.transform, "<b>Controls</b>  <size=18><color=#a9b2bf>(H shows this again)</color></size>\n" +
                 $"{k("WASD")} move · hold {k("Shift")} to run fast\n{k("E")} act on what's here\n{k("X")} drop or hand over\n" +
-                $"{k("Tab")} switch explorer\n{k("Enter")} talk on the radio · {k("O")} quick orders\n{k("M")} map and Mind View\n{k("Esc")} pause\n\n" +
+                $"{k("Tab")} switch explorer\n{k("Enter")} type on the radio · hold {k("V")} to speak\n{k("O")} quick orders · {k("M")} map and Mind View\n{k("Esc")} pause\n\n" +
                 $"<color=#{UIKit.Hex(UIKit.Gold)}>Follow the gold marker</color> to your next objective.",
                 22, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420, 390));
             _helpGroup.alpha = 0;
@@ -498,8 +498,108 @@ namespace OffScript.UI
                     UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(first.gameObject);
             }
             UIKit.FadeTo(_endGroup, 1, 1.2f);
+            if (!_shotsTaken)
+            {
+                var args = System.Environment.GetCommandLineArgs();
+                int at = System.Array.IndexOf(args, "-shotAtEnd");
+                if (at >= 0 && at + 1 < args.Length) StartCoroutine(ShotsAtEnd(args[at + 1]));
+            }
         }
         float _endShowAt;
+
+        /// <summary>The finished run's score (set when the ending report is built).</summary>
+        public static OffScript.Core.ScoreKeeper.Result Score { get; private set; }
+
+        static readonly string[] DeedKinds = { "bridge_repaired", "route_discovered", "traps_marked", "mechanism_repaired", "symbols_decoded",
+                                               "gate_opened", "crystal_installed", "lighthouse_repaired", "lighthouse_activated", "route_cleared" };
+
+        /// <summary>
+        /// The run as a graph: story progress over time (a step chart of the story beats reached), and one row per
+        /// explorer with its key tasks (dots) and the times it waited while its rules offered something else (bars).
+        /// </summary>
+        GameObject BuildTimeline(Transform parent)
+        {
+            var root = UIKit.Stretch(parent, "Timeline");
+            const float x0 = -290f, width = 670f, axisY = -170f;
+            float span = Mathf.Max(StoryTiming.Deadline, Mathf.Ceil(director.Now / 60f) * 60f);
+            float X(float t) => x0 + width * Mathf.Clamp01(t / span);
+            string muted = UIKit.Hex(UIKit.Muted);
+
+            UIKit.Label(root, "<b>Timeline</b>  <size=18><color=#" + muted + ">story minutes</color></size>", 22, TextAnchor.MiddleLeft,
+                new Vector2(0.5f, 0.5f), new Vector2(-190, 246), new Vector2(400, 34));
+
+            // story progress: a step chart of beats reached
+            var beats = director.Beats.Values.OrderBy(t => t).ToList();
+            int total = StoryBeats.All.Length;
+            const float chartBottom = 105f, chartHeight = 100f;
+            UIKit.Label(root, "Story", 20, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(-340, chartBottom + chartHeight / 2), new Vector2(110, 30), null, UIKit.Gold);
+            UIKit.Panel(root, "ChartBase", new Vector2(0.5f, 0.5f), new Vector2(x0, chartBottom), new Vector2(width, 2), new Color(1, 1, 1, 0.25f), new Vector2(0, 0.5f));
+            for (int k = 0; k < beats.Count; k++)
+            {
+                float from = beats[k], to = k + 1 < beats.Count ? beats[k + 1] : director.Now;
+                float h = chartHeight * (k + 1) / Mathf.Max(1, total);
+                float w = Mathf.Max(2f, X(to) - X(from));
+                UIKit.Panel(root, "Step" + k, new Vector2(0.5f, 0.5f), new Vector2(X(from), chartBottom), new Vector2(w, h),
+                    new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, 0.45f), new Vector2(0, 0)).sprite = null;   // square bars, not rounded
+            }
+            UIKit.Label(root, $"{beats.Count}/{total} beats", 17, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f),
+                new Vector2(X(director.Now) + 62, chartBottom + chartHeight * beats.Count / Mathf.Max(1, total) - 10), new Vector2(110, 24), null, UIKit.Muted);
+
+            // one row per explorer
+            for (int i = 0; i < 3; i++)
+            {
+                var p = CharacterBody.Profiles[i];
+                float y = 40f - i * 66f;
+                UIKit.Label(root, p.Name, 20, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(-340, y), new Vector2(110, 30), null, p.Color);
+                UIKit.Panel(root, "Lane" + i, new Vector2(0.5f, 0.5f), new Vector2(x0, y), new Vector2(width, 2), new Color(1, 1, 1, 0.18f), new Vector2(0, 0.5f));
+                var planner = party.Planner(i);
+                if (planner != null)
+                    foreach (var w in planner.Waits)
+                    {
+                        float end = w.end > w.start ? w.end : director.Now;
+                        UIKit.Panel(root, "Wait", new Vector2(0.5f, 0.5f), new Vector2(X(w.start), y), new Vector2(Mathf.Max(3f, X(end) - X(w.start)), 16),
+                            new Color(0.66f, 0.70f, 0.76f, 0.55f), new Vector2(0, 0.5f)).sprite = null;
+                    }
+                foreach (var e in director.Events.Where(e => e.Actor == i && System.Array.IndexOf(DeedKinds, e.Kind) >= 0))
+                    UIKit.Panel(root, "Deed", new Vector2(0.5f, 0.5f), new Vector2(X(e.Time), y), new Vector2(14, 14), p.Color);
+                var llm = party.members[i].GetComponent<LlmBrain>();
+                if (llm != null && llm.Asks > 0)
+                    UIKit.Label(root, $"AI {llm.Asks}·{llm.Overrides}", 15, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(-340, y - 22), new Vector2(110, 20), null, UIKit.Muted);
+            }
+
+            // time axis, the storm deadline and the end of the run
+            UIKit.Panel(root, "Axis", new Vector2(0.5f, 0.5f), new Vector2(x0, axisY), new Vector2(width, 2), new Color(1, 1, 1, 0.35f), new Vector2(0, 0.5f));
+            for (int m = 0; m <= span / 60f + 0.01f; m++)
+                UIKit.Label(root, m.ToString(), 16, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(X(m * 60f), axisY - 16), new Vector2(40, 22), null, UIKit.Muted);
+            if (director.Mode == GameMode.Game)
+                UIKit.Panel(root, "Deadline", new Vector2(0.5f, 0.5f), new Vector2(X(StoryTiming.Deadline), (axisY + chartBottom + chartHeight) / 2), new Vector2(2, chartBottom + chartHeight - axisY),
+                    new Color(UIKit.Danger.r, UIKit.Danger.g, UIKit.Danger.b, 0.7f));
+            UIKit.Panel(root, "End", new Vector2(0.5f, 0.5f), new Vector2(X(director.Now), (axisY + chartBottom + chartHeight) / 2), new Vector2(2, chartBottom + chartHeight - axisY),
+                new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, 0.85f));
+
+            UIKit.Label(root, $"<color=#{UIKit.Hex(UIKit.Gold)}>▮</color> story beats reached   ● key task   <color=#{UIKit.Hex(UIKit.Muted)}>▬</color> waiting while another plan was possible" +
+                              (director.Mode == GameMode.Game ? $"   <color=#{UIKit.Hex(UIKit.Danger)}>|</color> storm" : "") + "   AI asks·changes",
+                16, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, -232), new Vector2(790, 26), null, UIKit.Muted);
+            return root.gameObject;
+        }
+
+        System.Action<bool> _showTimeline;
+        bool _shotsTaken;
+
+        /// <summary>Test aid: -shotAtEnd folder saves the ending report and its timeline as PNGs, then quits.</summary>
+        System.Collections.IEnumerator ShotsAtEnd(string folder)
+        {
+            _shotsTaken = true;
+            yield return new WaitForSecondsRealtime(2.5f);
+            System.IO.Directory.CreateDirectory(folder);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, "ending_report.png"));
+            yield return new WaitForSecondsRealtime(1f);
+            _showTimeline?.Invoke(true);
+            yield return new WaitForSecondsRealtime(1f);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, "ending_timeline.png"));
+            yield return new WaitForSecondsRealtime(1.5f);
+            Application.Quit();
+        }
 
         void BuildEnding()
         {
@@ -513,11 +613,24 @@ namespace OffScript.UI
             var titleColor = lost ? new Color(0.72f, 0.77f, 0.88f) : UIKit.Gold;
 
             UIKit.Label(root, director.EndingTitle, 84, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(1700, 110), UIKit.TitleFont, titleColor);
-            UIKit.Label(root, director.EndingExplanation, 26, TextAnchor.UpperCenter, new Vector2(0.5f, 1), new Vector2(0, -200), new Vector2(1300, 80), null, UIKit.Muted)
+            UIKit.Label(root, director.EndingExplanation, 26, TextAnchor.UpperCenter, new Vector2(0.5f, 1), new Vector2(0, -196), new Vector2(1300, 76), null, UIKit.Muted)
                 .rectTransform.pivot = new Vector2(0.5f, 1);
 
+            // score and stars (quick wins): saved as a best score on this computer
+            string mode = GameSession.Mode == GameMode.Watch ? "watch" : "game";
+            Score = OffScript.Core.ScoreKeeper.Record(director, mode, mode == "game" ? StoryDirector.Name(GameSession.PlayerCharacter) : "the team");
+            var sc = Score;
+            string stars = new string('★', sc.Stars) + new string('☆', 3 - sc.Stars);
+            string muted = UIKit.Hex(UIKit.Muted);
+            string parts = $"ending {sc.EndingPoints} + objectives {sc.ObjectivesDone}/{sc.ObjectivesTotal} → {sc.ObjectivePoints}" +
+                           (sc.Success ? $" + time left {sc.SecondsLeft / 60} min {sc.SecondsLeft % 60:00} s → {sc.TimePoints}" : "");
+            string best = sc.NewBest ? $"<color=#{UIKit.Hex(UIKit.Good)}><b>New best score!</b></color>" : $"best {sc.Best:N0}";
+            UIKit.Label(root, $"<color=#{UIKit.Hex(UIKit.Gold)}><size=40>{stars}</size>   <b>{sc.Score:N0}</b> points</color>   " +
+                              $"<size=20><color=#{muted}>{parts}   ·   </color>{best}</size>",
+                30, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -262), new Vector2(1800, 48));
+
             // left: objectives and how the story went
-            var left = UIKit.Panel(root, "Left", new Vector2(0.5f, 0.5f), new Vector2(-440, -40), new Vector2(820, 560));
+            var left = UIKit.Panel(root, "Left", new Vector2(0.5f, 0.5f), new Vector2(-440, -82), new Vector2(820, 560));
             var sb = new StringBuilder("<b>Objectives</b>\n");
             foreach (var o in director.Objectives)
                 sb.Append($"{(o.Done == true ? $"<color=#{UIKit.Hex(UIKit.Good)}>✓</color>" : $"<color=#{UIKit.Hex(UIKit.Danger)}>✗</color>")}  {o.Title}\n");
@@ -530,13 +643,33 @@ namespace OffScript.UI
             string who(int i) => i >= 0 ? StoryDirector.Name(i) : "nobody";
             sb.Append($"\n<size=20><color=#{UIKit.Hex(UIKit.Muted)}>Gate opened by {who(director.GateOpenedBy)} · crystal taken by {who(director.CrystalTakenBy)} · " +
                       $"{(int)(director.Now / 60)} min {(int)(director.Now % 60)} s · twists {director.TwistsUsed}</color></size>");
-            UIKit.Label(left.transform, sb.ToString(), 22, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 510));
+            var report = UIKit.Label(left.transform, sb.ToString(), 22, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 510));
+            var timeline = BuildTimeline(left.transform);
+            timeline.SetActive(false);
+            // two views of the run: the written report, and a timeline graph of who did what and when
+            Button reportBtn = null, timeBtn = null;
+            void ShowView(bool graph)
+            {
+                report.gameObject.SetActive(!graph);
+                timeline.SetActive(graph);
+                foreach (var (b, on) in new[] { (reportBtn, !graph), (timeBtn, graph) })
+                {
+                    var cb = b.colors;
+                    cb.normalColor = on ? new Color(0.45f, 0.33f, 0.12f, 0.95f) : new Color(0.13f, 0.17f, 0.23f, 0.92f);
+                    cb.selectedColor = cb.normalColor;
+                    b.colors = cb;
+                }
+            }
+            reportBtn = UIKit.Button(left.transform, "Report", new Vector2(1, 1), new Vector2(-190, -32), new Vector2(110, 40), () => ShowView(false), 19);
+            timeBtn = UIKit.Button(left.transform, "Timeline", new Vector2(1, 1), new Vector2(-70, -32), new Vector2(120, 40), () => ShowView(true), 19);
+            ShowView(false);
+            _showTimeline = ShowView;
 
             // right: one card per explorer
             for (int i = 0; i < 3; i++)
             {
                 var p = CharacterBody.Profiles[i];
-                var card = UIKit.Panel(root, "Card" + i, new Vector2(0.5f, 0.5f), new Vector2(440, 170 - i * 192), new Vector2(820, 176));
+                var card = UIKit.Panel(root, "Card" + i, new Vector2(0.5f, 0.5f), new Vector2(440, 128 - i * 192), new Vector2(820, 176));
                 UIKit.Panel(card.transform, "Bar", new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(8, 150), p.Color, new Vector2(0, 0.5f));
                 var names = director.Visited[i].Select(x => IslandLayout.GetPlace(x).Name.Replace("Abandoned ", "").Replace("Whispering ", "").Replace(" Entrance", ""));
                 string route = director.TempleRoute[i] != null ? $" · reached the temple by the {StoryDirector.RouteName(director.TempleRoute[i])}" : "";

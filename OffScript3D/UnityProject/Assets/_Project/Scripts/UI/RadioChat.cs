@@ -1,10 +1,13 @@
+using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using OffScript.Brains;
 using OffScript.Story;
 using OffScript.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace OffScript.UI
@@ -14,6 +17,8 @@ namespace OffScript.UI
     /// words; Tab changes who you're talking to (or just start with a name: "Meera, …"). The explorer answers in
     /// character through the LLM Brain and may act on it (one of its allowed plans, go somewhere, follow, wait, carry
     /// on). Without the Brain, simple orders still work ("follow me", "wait", "go to the temple", "carry on").
+    /// Voice input: hold V and speak; on release the recording goes to the Brain's /listen (Sarvam speech-to-text,
+    /// Groq Whisper as backup) and the words are sent on the radio exactly as if they had been typed.
     /// </summary>
     public class RadioChat : MonoBehaviour
     {
@@ -21,6 +26,8 @@ namespace OffScript.UI
         public StoryDirector director;
 
         public static bool Open { get; private set; }
+        /// <summary>The microphone is recording (V held).</summary>
+        public static bool Recording { get; private set; }
 
         static readonly string[] PlaceIds =
             { IslandLayout.Harbour, IslandLayout.Lighthouse, IslandLayout.Bridge, IslandLayout.Forest, IslandLayout.Temple, IslandLayout.Chamber };
@@ -32,6 +39,12 @@ namespace OffScript.UI
         int _recipient = -1;
         bool _restoreInput;
         float _openedAt;
+
+        // voice input
+        const int MicRate = 16000, MaxSeconds = 12;
+        AudioClip _mic;
+        float _recStart, _hintUntil;
+        bool _listening;
 
         void Start()
         {
@@ -75,7 +88,11 @@ namespace OffScript.UI
             _hint.text = "";
         }
 
-        void OnDestroy() => Open = false;
+        void OnDestroy()
+        {
+            Open = false;
+            if (Recording) { Microphone.End(null); Recording = false; }
+        }
 
         bool CanOpen() => director != null && director.Started && !director.Ended && !GameSession.InMenu && !GameMenus.MenuOpen &&
                           !MapUI.FullOpen && !StoryHUD.TwistMenuOpen && !StoryHUD.EndingShown && !Cutscenes.Playing && !party.Switching;
@@ -86,7 +103,16 @@ namespace OffScript.UI
             if (kb == null || party == null || party.Active == null) return;
             if (!Open)
             {
+                if (Recording)
+                {
+                    if (!kb.vKey.isPressed || Time.unscaledTime - _recStart > MaxSeconds || !CanOpen()) StopRecording();
+                    else Hint($"<color=#{UIKit.Hex(UIKit.Danger)}>●</color> Listening… {Mathf.CeilToInt(MaxSeconds - (Time.unscaledTime - _recStart))} s · " +
+                              $"speaking to {RecipientName} (or start with a name) · release V to send", 0.2f, UIKit.Gold);
+                    return;
+                }
+                if (kb.vKey.wasPressedThisFrame && CanOpen() && !_listening) { StartRecording(); return; }
                 if ((kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) && CanOpen()) Show();
+                if (!_listening && _hint.text.Length > 0 && Time.unscaledTime > _hintUntil) _hint.text = "";
                 return;
             }
             if (!CanOpen() && !party.Switching) { Hide(); return; }
@@ -117,7 +143,8 @@ namespace OffScript.UI
             EventSystem.current?.SetSelectedGameObject(_input.gameObject);
             _input.ActivateInputField();
             OffScript.Audio.AudioBus.Ui("open", 0.4f);
-            _hint.text = "Click a name or press Tab to choose who · Enter sends · Esc cancels" +
+            _hint.color = UIKit.Muted;
+            _hint.text = "Click a name or press Tab to choose who · Enter sends · Esc cancels · next time, hold V to speak" +
                          (BrainClient.Online ? "" : "   (Brain not running: simple orders only — follow me · wait · go to the temple · carry on)");
         }
 
@@ -194,18 +221,18 @@ namespace OffScript.UI
                 StartCoroutine(llm.Talk(message, party.WatchMode ? "" : party.Active.Current.Name, canFollow, places, r =>
                 {
                     if (!r.Ok) { Local(who, message); return; }
-                    Apply(who, r.Text, r.Action, r.Value);
+                    Apply(who, r.Text, r.Action, r.Value, r.Speak);
                 }));
             else Local(who, message);
         }
 
-        void Apply(int who, string reply, string action, string value)
+        void Apply(int who, string reply, string action, string value, string speak = null)
         {
             var body = party.members[who];
             if (!string.IsNullOrEmpty(reply))
             {
-                party.Say(body, reply);
-                OffScript.Audio.VoicePlayer.Reply(body.Current.Name, reply);
+                party.Say(body, reply, voiced: !string.IsNullOrEmpty(speak));
+                OffScript.Audio.VoicePlayer.Reply(body.Current.Name, reply, speak);
             }
             switch (action)
             {
@@ -219,6 +246,98 @@ namespace OffScript.UI
                 case "carry_on": party.OrderCarryOn(who, speak: false); break;
             }
         }
+
+        // ------------------------------------------------------------------ voice input (hold V)
+
+        void Hint(string text, float seconds, Color? color = null)
+        {
+            _hint.supportRichText = true;
+            _hint.color = color ?? UIKit.Muted;
+            _hint.text = text;
+            _hintUntil = Time.unscaledTime + seconds;
+        }
+
+        void StartRecording()
+        {
+            if (!BrainClient.Online || !BrainClient.ListenOn)
+            {
+                Hint("Voice input needs the Brain service with a Sarvam or Groq key. Press Enter to type instead.", 4f);
+                return;
+            }
+            if (Microphone.devices.Length == 0) { Hint("No microphone found. Press Enter to type instead.", 4f); return; }
+            if (_recipient < 0 || !IsTeammate(_recipient)) _recipient = NextRecipient(party.ActiveIndex);
+            _mic = Microphone.Start(null, false, MaxSeconds + 1, MicRate);
+            if (_mic == null) { Hint("The microphone couldn't start. Press Enter to type instead.", 4f); return; }
+            _recStart = Time.unscaledTime;
+            Recording = true;
+            OffScript.Audio.AudioBus.Ui("open", 0.4f);
+        }
+
+        void StopRecording()
+        {
+            int samples = Microphone.GetPosition(null);
+            Microphone.End(null);
+            Recording = false;
+            if (_mic == null) return;
+            if (samples < MicRate * 0.4f)
+            {
+                Hint("Too short: hold V while you speak, then let go.", 3f);
+                Destroy(_mic);
+                return;
+            }
+            var data = new float[samples * _mic.channels];
+            _mic.GetData(data, 0);
+            byte[] wav = Wav(data, _mic.channels, _mic.frequency);
+            Destroy(_mic);
+            StartCoroutine(Listen(wav));
+        }
+
+        IEnumerator Listen(byte[] wav)
+        {
+            _listening = true;
+            Hint("Understanding…", 15f);
+            string url = $"{BrainClient.Url}/listen?lang={OffScript.Core.GameSettings.LanguageCode}";
+            using (var req = new UnityWebRequest(url, "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(wav);
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "audio/wav");
+                req.timeout = 15;
+                yield return req.SendWebRequest();
+                _listening = false;
+                if (req.result != UnityWebRequest.Result.Success) { Hint("Couldn't reach the Brain. Press Enter to type instead.", 4f); yield break; }
+                var a = JsonUtility.FromJson<Heard>(req.downloadHandler.text);
+                string text = a?.text?.Trim() ?? "";
+                Debug.Log($"[Radio] heard \"{text}\" ({a?.source})");
+                if (text.Length == 0) { Hint("Didn't catch that. Hold V and try again, or press Enter to type.", 4f); yield break; }
+                _hint.text = "";
+                if (CanOpen()) Send(text);
+            }
+        }
+
+        [System.Serializable] class Heard { public string text; public string source; }
+
+        /// <summary>16-bit mono WAV, which the speech-to-text services expect.</summary>
+        static byte[] Wav(float[] samples, int channels, int rate)
+        {
+            int n = samples.Length / Mathf.Max(1, channels);
+            var ms = new System.IO.MemoryStream(44 + n * 2);
+            var w = new System.IO.BinaryWriter(ms);
+            w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + n * 2); w.Write(Encoding.ASCII.GetBytes("WAVE"));
+            w.Write(Encoding.ASCII.GetBytes("fmt ")); w.Write(16); w.Write((short)1); w.Write((short)1);
+            w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
+            w.Write(Encoding.ASCII.GetBytes("data")); w.Write(n * 2);
+            for (int i = 0; i < n; i++)
+            {
+                float v = 0;
+                for (int c = 0; c < channels; c++) v += samples[i * channels + c];
+                w.Write((short)Mathf.Clamp(v / channels * 32767f, -32768f, 32767f));
+            }
+            return ms.ToArray();
+        }
+
+        /// <summary>Send a recording as if it came from the microphone (tests).</summary>
+        public void ListenForTest(byte[] wav) => StartCoroutine(Listen(wav));
 
         /// <summary>No Brain: understand the simple orders and acknowledge.</summary>
         void Local(int who, string message)

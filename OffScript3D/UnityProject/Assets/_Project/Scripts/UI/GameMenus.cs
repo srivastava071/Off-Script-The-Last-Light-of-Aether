@@ -70,6 +70,8 @@ namespace OffScript.UI
             radio.party = party; radio.director = director;
             var dir = gameObject.AddComponent<OffScript.Brains.DirectorBrain>();
             dir.party = party; dir.director = director;
+            var chat = gameObject.AddComponent<OffScript.Brains.Banter>();
+            chat.party = party; chat.director = director;
             _cutscenes = gameObject.AddComponent<Cutscenes>();
             _cutscenes.party = party; _cutscenes.director = director; _cutscenes.cam = menuCam;
             if (GameSession.InMenu)
@@ -362,6 +364,8 @@ namespace OffScript.UI
                 ("AI teammates", () => GameSettings.AiBrain ? "LLM Brain" : "Rules only", d => GameSettings.AiBrain = !GameSettings.AiBrain),
                 ("Voices (Sarvam AI)", () => GameSettings.Voices == 0 ? "Off" : GameSettings.Voices == 1 ? "Replies & narrator" : "All radio",
                     d => GameSettings.Voices += d),
+                ("Language of AI voices", () => GameSettings.Hinglish ? "Hinglish" : "English", d => GameSettings.Hinglish = !GameSettings.Hinglish),
+                ("Teammates chat when they meet", () => GameSettings.Chatter ? "On" : "Off", d => GameSettings.Chatter = !GameSettings.Chatter),
                 ("Learning from past games", () => GameSettings.Learning ? "On" : "Off", d => GameSettings.Learning = !GameSettings.Learning),
                 ("Director twists (Watch Mode)", () => GameSettings.DirectorTwists ? "Allowed" : "Off", d => GameSettings.DirectorTwists = !GameSettings.DirectorTwists),
                 ("Mouse sensitivity", () => $"{GameSettings.Sensitivity:0.00}×", d => GameSettings.Sensitivity = Mathf.Round((GameSettings.Sensitivity + d * 0.25f) * 4) / 4),
@@ -371,17 +375,23 @@ namespace OffScript.UI
                 ("Sound effects", () => Pct(GameSettings.Effects), d => GameSettings.Effects = Step(GameSettings.Effects, d)),
                 ("Ambience (sea, wind, rain)", () => Pct(GameSettings.Ambience), d => GameSettings.Ambience = Step(GameSettings.Ambience, d)),
             };
-            float step = rows.Length > 9 ? 60f : 72f;   // tighter rows when there are many settings
-            UIKit.Panel(s, "Box", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(900, rows.Length * step + 50));
-            float top = rows.Length * step / 2f - 10;
+            // many settings: two columns side by side, so every row stays big enough to click
+            int cols = rows.Length > 12 ? 2 : 1;
+            int perCol = (rows.Length + cols - 1) / cols;
+            float step = perCol > 9 ? 60f : 72f;
+            float top = perCol * step / 2f - 10;
+            for (int c = 0; c < cols; c++)
+                UIKit.Panel(s, "Box" + c, new Vector2(0.5f, 0.5f), new Vector2(cols == 2 ? (c == 0 ? -470 : 470) : 0, -20), new Vector2(900, perCol * step + 50));
             for (int i = 0; i < rows.Length; i++)
             {
                 var r = rows[i];
-                float y = top - i * step - step / 2f + 16;
-                UIKit.Label(s, r.name, 26, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(-170, y), new Vector2(460, 50));
-                UIKit.Button(s, "<", new Vector2(0.5f, 0.5f), new Vector2(150, y), new Vector2(56, 50), () => { r.step(-1); RefreshSettings(); }, 28);
-                var val = UIKit.Button(s, "", new Vector2(0.5f, 0.5f), new Vector2(270, y), new Vector2(170, 50), () => { r.step(+1); RefreshSettings(); }, 24);
-                UIKit.Button(s, ">", new Vector2(0.5f, 0.5f), new Vector2(390, y), new Vector2(56, 50), () => { r.step(+1); RefreshSettings(); }, 28);
+                int c = i / perCol;
+                float x = cols == 2 ? (c == 0 ? -470 : 470) : 0;
+                float y = top - (i % perCol) * step - step / 2f + 16;
+                UIKit.Label(s, r.name, 25, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(x - 170, y), new Vector2(460, 50));
+                UIKit.Button(s, "<", new Vector2(0.5f, 0.5f), new Vector2(x + 150, y), new Vector2(56, 50), () => { r.step(-1); RefreshSettings(); }, 28);
+                var val = UIKit.Button(s, "", new Vector2(0.5f, 0.5f), new Vector2(x + 270, y), new Vector2(170, 50), () => { r.step(+1); RefreshSettings(); }, 24);
+                UIKit.Button(s, ">", new Vector2(0.5f, 0.5f), new Vector2(x + 390, y), new Vector2(56, 50), () => { r.step(+1); RefreshSettings(); }, 28);
                 _settingRows.Add((val, r.value));
             }
             _settingsText = UIKit.Label(s, "Saved automatically. Low is fastest on integrated graphics; Medium is the default.",

@@ -88,9 +88,9 @@ class SarvamVoice:
     def label(self) -> str:
         return f"sarvam:{self.model}"
 
-    def _cache_key(self, role: str, text: str) -> str:
+    def _cache_key(self, role: str, text: str, language: str | None = None) -> str:
         v = self.voices[role]
-        return hashlib.sha1(f"{self.model}|{self.language}|{v.speaker}|{v.pace}|{text}".encode()).hexdigest()
+        return hashlib.sha1(f"{self.model}|{language or self.language}|{v.speaker}|{v.pace}|{text}".encode()).hexdigest()
 
     def _from_cache(self, key: str) -> bytes | None:
         if key in self._memory:
@@ -118,15 +118,15 @@ class SarvamVoice:
         self._spent.append((now, n))
         return True
 
-    async def speak(self, role: str, text: str) -> bytes | None:
-        """WAV bytes for this line in this role's voice, or None."""
+    async def speak(self, role: str, text: str, language: str | None = None) -> bytes | None:
+        """WAV bytes for this line in this role's voice, or None. language "hi-IN" speaks Devanagari text in Hindi."""
         self.stats.requests += 1
         if role not in self.voices:
             return None
         text = clip_text(text)
         if not text:
             return None
-        key = self._cache_key(role, text)
+        key = self._cache_key(role, text, language)
         cached = self._from_cache(key)
         if cached is not None:
             self.stats.cache_hits += 1
@@ -135,7 +135,7 @@ class SarvamVoice:
             self.stats.skipped_budget += 1
             return None
         v = self.voices[role]
-        body = {"text": text, "language_code": self.language, "model": self.model, "speaker": v.speaker,
+        body = {"text": text, "language_code": language or self.language, "model": self.model, "speaker": v.speaker,
                 "pace": v.pace, "output_audio_codec": "wav", "speech_sample_rate": 22050}
         try:
             r = await self._client.post(SARVAM_URL, json=body, headers={"api-subscription-key": self._key},
