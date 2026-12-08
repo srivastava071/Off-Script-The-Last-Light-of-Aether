@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -70 980 680" font-family="Segoe UI, Arial, sans-serif">
+  <title>Aether Island — top-down layout (metres)</title>
+  <!-- Island coordinates: x east, z north. Drawn with y = 520 - z. 1 unit = 1 metre. -->
+  <rect x="-60" y="-70" width="980" height="680" fill="#16324a"/>
+  <text x="-40" y="-40" fill="#e8eef3" font-size="22" font-weight="600">Aether Island — layout in metres</text>
+  <text x="-40" y="-16" fill="#9fb4c4" font-size="13">North is up. Positions match DESIGN.md §4.1. Storm wall approaches from the east.</text>
+
+  <!-- storm wall -->
+  <rect x="880" y="-70" width="40" height="680" fill="#3d2d55" opacity="0.8"/>
+  <text x="905" y="270" fill="#c9b6e8" font-size="13" transform="rotate(90 905 270)">STORM WALL →</text>
+
+  <!-- barrier shimmer + island -->
+  <path d="M40,440 L60,300 L40,120 L90,40 L250,20 L450,40 L650,20 L800,60 L845,200 L805,360 L700,470 L520,512 L300,502 L150,482 Z"
+        fill="none" stroke="#7fd6ff" stroke-width="14" opacity="0.18"/>
+  <path d="M40,440 L60,300 L40,120 L90,40 L250,20 L450,40 L650,20 L800,60 L845,200 L805,360 L700,470 L520,512 L300,502 L150,482 Z"
+        fill="#5f7a45" stroke="#d9c58e" stroke-width="6"/>
+
+  <!-- north-west cliff and east plateau -->
+  <path d="M45,170 L90,40 L230,30 L210,150 L120,200 Z" fill="#7d7d6b"/>
+  <path d="M520,150 L800,70 L835,210 L790,350 L560,360 Z" fill="#8a8160"/>
+  <!-- forest -->
+  <ellipse cx="360" cy="130" rx="150" ry="95" fill="#2f4f2c"/>
+  <!-- ravine -->
+  <path d="M432,512 C418,450 408,410 404,376 C398,320 418,250 440,195" fill="none" stroke="#1f1a14" stroke-width="22" stroke-linecap="round"/>
+  <path d="M432,512 C418,450 408,410 404,376 C398,320 418,250 440,195" fill="none" stroke="#3a8fb7" stroke-width="4"/>
+  <!-- sunken chamber -->
+  <circle cx="704" cy="96" r="38" fill="#24414f" stroke="#7fd6ff" stroke-width="3"/>
+
+  <!-- routes -->
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M152,424 C120,330 150,220 104,96" stroke="#f0e6c8" stroke-dasharray="2 9"/>   <!-- cliff stairs -->
+    <path d="M152,424 C230,460 320,420 380,376" stroke="#f0e6c8"/>                          <!-- coast road -->
+    <path d="M152,424 C220,330 300,220 360,128" stroke="#f0e6c8"/>                          <!-- forest path -->
+    <path d="M380,376 L430,376" stroke="#c0392b" stroke-dasharray="6 6"/>                   <!-- broken bridge -->
+    <path d="M430,376 C500,340 550,300 592,264" stroke="#f0e6c8"/>                          <!-- bridge to temple -->
+    <path d="M392,392 C400,430 425,430 440,395" stroke="#f2a541" stroke-dasharray="4 5"/>   <!-- ravine climb -->
+    <path d="M360,128 C420,110 470,140 470,190 C480,230 540,250 592,264" stroke="#7bc67e" stroke-dasharray="10 6"/> <!-- hidden trail -->
+    <path d="M592,264 C640,200 670,140 704,96" stroke="#9aa5ad" stroke-dasharray="3 4"/>    <!-- temple gate tunnel -->
+  </g>
+  <!-- traps on hidden trail -->
+  <g fill="#c0392b"><circle cx="455" cy="150" r="5"/><circle cx="478" cy="205" r="5"/><circle cx="530" cy="243" r="5"/></g>
+
+  <!-- places -->
+  <g font-size="14" fill="#ffffff" font-weight="600">
+    <circle cx="152" cy="424" r="10" fill="#ffffff" stroke="#16324a" stroke-width="3"/>
+    <text x="80" y="458">Abandoned Harbour (start)</text>
+    <circle cx="104" cy="96" r="10" fill="#ffd166" stroke="#16324a" stroke-width="3"/>
+    <text x="40" y="75">Lighthouse · 55 m cliff</text>
+    <circle cx="380" cy="376" r="10" fill="#ffffff" stroke="#16324a" stroke-width="3"/>
+    <text x="250" y="360">Broken Bridge</text>
+    <circle cx="360" cy="128" r="10" fill="#ffffff" stroke="#16324a" stroke-width="3"/>
+    <text x="290" y="112">Whispering Forest</text>
+    <circle cx="592" cy="264" r="10" fill="#ffffff" stroke="#16324a" stroke-width="3"/>
+    <text x="606" y="290">Temple Entrance</text>
+    <circle cx="704" cy="96" r="10" fill="#7fd6ff" stroke="#16324a" stroke-width="3"/>
+    <text x="640" y="50">Flooded Chamber (−10 m)</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#e8eef3" transform="translate(-40,530)">
+    <line x1="0" y1="0" x2="28" y2="0" stroke="#f0e6c8" stroke-width="5"/><text x="36" y="4">Open path</text>
+    <line x1="120" y1="0" x2="148" y2="0" stroke="#c0392b" stroke-width="5" stroke-dasharray="6 6"/><text x="156" y="4">Broken bridge</text>
+    <line x1="270" y1="0" x2="298" y2="0" stroke="#f2a541" stroke-width="5" stroke-dasharray="4 5"/><text x="306" y="4">Aria's climb</text>
+    <line x1="400" y1="0" x2="428" y2="0" stroke="#7bc67e" stroke-width="5" stroke-dasharray="10 6"/><text x="436" y="4">Hidden trail (traps ●)</text>
+    <line x1="590" y1="0" x2="618" y2="0" stroke="#9aa5ad" stroke-width="5" stroke-dasharray="3 4"/><text x="626" y="4">Gate tunnel</text>
+    <line x1="0" y1="30" x2="28" y2="30" stroke="#f0e6c8" stroke-width="5" stroke-dasharray="2 9"/><text x="36" y="34">Cliff stairs</text>
+    <!-- scale bar -->
+    <line x1="270" y1="30" x2="370" y2="30" stroke="#ffffff" stroke-width="3"/>
+    <line x1="270" y1="24" x2="270" y2="36" stroke="#ffffff" stroke-width="2"/><line x1="370" y1="24" x2="370" y2="36" stroke="#ffffff" stroke-width="2"/>
+    <text x="300" y="50">100 m</text>
+  </g>
+</svg>

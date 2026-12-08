@@ -16,7 +16,7 @@ venv/
 # Local data
 *.db
 *.sqlite3
-backend/data/
+web-2d/backend/data/
 
 # Node
 node_modules/
@@ -33,3 +33,24 @@ capstone research papers*.zip
 .DS_Store
 Thumbs.db
 ~$*.docx
+
+# Patent documents: kept local only, never on GitHub
+submission to sir/*Patent*
+submission to sir/source/*patent*
+submission to sir/source/old/
+
+# Team personal details and signature images: local only
+submission to sir/source/team.json
+submission to sir/source/signatures/
+
+# Local-only material: individual team reports, study guides, drafts and the patent form.
+# The documents meant to be public are in docs/ (PDFs with personal contact details removed).
+Team_Reports/
+submission to sir/
+capstone research papers*/
+capstone research papers*.zip
+.claude/
+.impeccable/
+
+# Leftover extracted game copy from before the folders were renamed (safe to delete by hand)
+OffScript3D/

@@ -1,0 +1,63 @@
+Mono path[0] = 'C:/Users/hp/Documents/Capstone_Project_sem6/OffScript3D/UnityProject/Builds/Phase7/OffScript3D_Data/Managed'
+Mono config path = 'C:/Users/hp/Documents/Capstone_Project_sem6/OffScript3D/UnityProject/Builds/Phase7/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.28f1 (8f082d2fe476)
+[Subsystems] Discovering subsystems at path C:/Users/hp/Documents/Capstone_Project_sem6/OffScript3D/UnityProject/Builds/Phase7/OffScript3D_Data/UnitySubsystems
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.113 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Microsoft Media Foundation video decoding to texture disabled: graphics device is Null, only Direct3D 11 and Direct3D 12 (only on desktop) are supported for hardware-accelerated video decoding.
+UnloadTime: 0.476400 ms
+[Startup] warmed 49 shader variants in 0 ms
+[Radio] Storm Radio: Watch Mode: the three explorers act on their own.
+[Brain] connected: live (groq:qwen/qwen3.8-27b, gemini:gemini-flash-lite-latest, openrouter:openrouter/free) at http://127.0.0.1:8765
+[Journal] 0 lesson(s) this run
+[Radio] Storm Radio: The Main Bridge is found broken
+[RouteTimer] Abandoned Harbour → Broken Bridge: 29.2 s as Aria
+[Radio] Meera found a hidden trail through the thorns to the temple. It's lined with old snares.
+[Radio] Storm Radio: A way across the ravine is found
+[Radio] Meera sounds the horn: "A hidden trail runs from the forest to the temple — it's trapped!"
+[Radio] Meera found and marked every snare on the trail.
+[Radio] Storm Radio: The team reaches the Temple Entrance
+[RouteTimer] Broken Bridge → Temple Entrance: 57.1 s as Aria
+[Radio] Kabir repaired the Main Bridge.
+[RouteTimer] Broken Bridge → Temple Entrance: 47.8 s as Kabir
+[Radio] Meera decoded the symbols on the gate.
+[Radio] Kabir fitted the brass gear: the temple mechanism turns again.
+[Radio] Storm Radio: The temple mechanism is solved and the gate opens
+[Radio] Aria pulled the lever. The gate grinds open — and water starts pouring into the chamber below!
+[Radio] Storm Radio: Someone wades into the Flooded Chamber
+[Radio] Aria picked up the Sun Crystal.
+[Radio] Storm Radio: The Sun Crystal is retrieved
+[RouteTimer] Temple Entrance → Flooded Chamber: 12.5 s as Aria
+[RouteTimer] Flooded Chamber → Temple Entrance: 22.1 s as Aria
+[Radio] Storm Radio: Water in the Flooded Chamber is waist-deep and rising fast.
+[RouteTimer] Temple Entrance → Whispering Forest: 35.1 s as Aria
+[Radio] Storm Radio: The chamber is flooded. The gate tunnel is under water.
+[Radio] Storm Radio: The Sun Crystal reaches the Lighthouse
+[RouteTimer] Whispering Forest → Lighthouse: 33.0 s as Aria
+[Radio] Aria set the Sun Crystal into the lamp.
+[Radio] Kabir repaired the lighthouse lamp.
+[Radio] Kabir lit the beacon! Its light sweeps across Aether.
+[Radio] Storm Radio: The beacon is lit
+[Radio] Storm Radio: The Light Returns. The Sun Crystal was delivered and the beacon lit before the storm.
+[Journal] run 20261126-114357-6865 saved · recorded · 0 new lesson(s)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
